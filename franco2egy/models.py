@@ -1,0 +1,174 @@
+"""Feature representations + two sequence-to-sequence architectures (character level).
+
+Feature modes (the "input representation" of each Franco character):
+  onehot   : fixed one-hot vector of the character (no learned embedding)
+  embed    : trainable character embedding
+  ngram    : character embedding + hashed char-bigram + char-trigram embeddings (fastText style)
+  charword : character embedding concatenated with the embedding of the word containing it
+Models:
+  lstm        : BiLSTM encoder + LSTM decoder + Luong (general) attention
+  transformer : pre-norm Transformer encoder-decoder
+"""
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence
+
+from . import config
+from .config import EOS, PAD, SOS
+
+FEATURES = ["onehot", "embed", "ngram", "charword"]
+
+
+class Featurizer(nn.Module):
+    def __init__(self, mode, src_V, d=128, word_V=0, word_d=64, n_buckets=65537):
+        super().__init__()
+        assert mode in FEATURES
+        self.mode, self.V, self.B = mode, src_V, n_buckets
+        if mode == "onehot":
+            self.out_dim = src_V
+            return
+        self.emb = nn.Embedding(src_V, d, padding_idx=PAD)
+        self.out_dim = d
+        if mode == "ngram":
+            self.bi = nn.Embedding(n_buckets, d)
+            self.tri = nn.Embedding(n_buckets, d)
+        if mode == "charword":
+            self.wemb = nn.Embedding(word_V, word_d, padding_idx=PAD)
+            self.out_dim = d + word_d
+
+    def forward(self, src, words=None):
+        if self.mode == "onehot":
+            return F.one_hot(src, self.V).float()
+        x = self.emb(src)
+        if self.mode == "ngram":
+            prev = F.pad(src[:, :-1], (1, 0), value=PAD)
+            nxt = F.pad(src[:, 1:], (0, 1), value=PAD)
+            h2 = (prev * self.V + src) % self.B
+            h3 = ((prev * self.V + src) * self.V + nxt) % self.B
+            x = x + self.bi(h2) + self.tri(h3)
+        elif self.mode == "charword":
+            x = torch.cat([x, self.wemb(words)], dim=-1)
+        return x
+
+
+def _cut(ids_batch):
+    out = []
+    for ids in ids_batch:
+        r = []
+        for i in ids:
+            if i == EOS:
+                break
+            r.append(i)
+        out.append(r)
+    return out
+
+
+class LSTMSeq2Seq(nn.Module):
+    def __init__(self, feat, tgt_V, hid=256, layers=2, tgt_emb=128, dropout=0.2):
+        super().__init__()
+        self.feat, self.hid, self.layers = feat, hid, layers
+        dp = dropout if layers > 1 else 0.0
+        self.drop = nn.Dropout(dropout)
+        self.enc = nn.LSTM(feat.out_dim, hid, layers, batch_first=True, bidirectional=True, dropout=dp)
+        self.temb = nn.Embedding(tgt_V, tgt_emb, padding_idx=PAD)
+        self.dec = nn.LSTM(tgt_emb, hid, layers, batch_first=True, dropout=dp)
+        self.att_k = nn.Linear(2 * hid, hid, bias=False)
+        self.comb = nn.Linear(3 * hid, hid)
+        self.out = nn.Linear(hid, tgt_V)
+
+    def encode(self, src, src_len, words):
+        x = self.drop(self.feat(src, words))
+        packed = pack_padded_sequence(x, src_len.cpu(), batch_first=True, enforce_sorted=False)
+        o, (h, c) = self.enc(packed)
+        o, _ = pad_packed_sequence(o, batch_first=True, total_length=src.size(1))
+
+        def fold(s):  # (layers*2,B,H) -> (layers,B,H): sum both directions
+            return s.view(self.layers, 2, s.size(1), self.hid).sum(1).contiguous()
+        return o, src != PAD, (fold(h), fold(c))
+
+    def attend(self, d, enc, mask):
+        scores = torch.bmm(d, self.att_k(enc).transpose(1, 2))
+        scores = scores.masked_fill(~mask.unsqueeze(1), torch.finfo(scores.dtype).min)
+        ctx = torch.bmm(torch.softmax(scores, -1), enc)
+        return torch.tanh(self.comb(torch.cat([d, ctx], -1)))
+
+    def forward(self, src, src_len, tgt_in, words=None):
+        enc, mask, state = self.encode(src, src_len, words)
+        d, _ = self.dec(self.drop(self.temb(tgt_in)), state)
+        return self.out(self.drop(self.attend(d, enc, mask)))
+
+    @torch.no_grad()
+    def greedy_decode(self, src, src_len, words=None, max_len=300):
+        enc, mask, state = self.encode(src, src_len, words)
+        B = src.size(0)
+        tok = torch.full((B, 1), SOS, dtype=torch.long, device=src.device)
+        done = torch.zeros(B, dtype=torch.bool, device=src.device)
+        outs = []
+        for _ in range(min(max_len, int(src.size(1) * 1.6) + 10)):
+            d, state = self.dec(self.temb(tok), state)
+            tok = self.out(self.attend(d, enc, mask)).argmax(-1)
+            outs.append(tok)
+            done |= tok.squeeze(1) == EOS
+            if done.all():
+                break
+        return _cut(torch.cat(outs, 1).tolist())
+
+
+class TransformerSeq2Seq(nn.Module):
+    def __init__(self, feat, tgt_V, d_model=256, heads=4, enc_layers=3, dec_layers=3,
+                 ff=1024, dropout=0.1, max_pos=512):
+        super().__init__()
+        self.feat, self.scale = feat, d_model ** 0.5
+        self.in_proj = nn.Linear(feat.out_dim, d_model)
+        self.pos = nn.Embedding(max_pos, d_model)
+        self.temb = nn.Embedding(tgt_V, d_model, padding_idx=PAD)
+        self.tpos = nn.Embedding(max_pos, d_model)
+        self.drop = nn.Dropout(dropout)
+        self.tr = nn.Transformer(d_model, heads, enc_layers, dec_layers, ff, dropout,
+                                 batch_first=True, norm_first=True)
+        self.out = nn.Linear(d_model, tgt_V)
+
+    def encode(self, src, words):
+        pad = src == PAD
+        pos = torch.arange(src.size(1), device=src.device)
+        x = self.drop(self.in_proj(self.feat(src, words)) * self.scale + self.pos(pos))
+        return self.tr.encoder(x, src_key_padding_mask=pad), pad
+
+    def decode(self, tgt_in, mem, pad):
+        T = tgt_in.size(1)
+        causal = torch.triu(torch.ones(T, T, dtype=torch.bool, device=tgt_in.device), 1)
+        pos = torch.arange(T, device=tgt_in.device)
+        y = self.drop(self.temb(tgt_in) * self.scale + self.tpos(pos))
+        h = self.tr.decoder(y, mem, tgt_mask=causal, tgt_key_padding_mask=(tgt_in == PAD),
+                            memory_key_padding_mask=pad)
+        return self.out(h)
+
+    def forward(self, src, src_len, tgt_in, words=None):
+        mem, pad = self.encode(src, words)
+        return self.decode(tgt_in, mem, pad)
+
+    @torch.no_grad()
+    def greedy_decode(self, src, src_len, words=None, max_len=300):
+        mem, pad = self.encode(src, words)
+        B = src.size(0)
+        tgt = torch.full((B, 1), SOS, dtype=torch.long, device=src.device)
+        done = torch.zeros(B, dtype=torch.bool, device=src.device)
+        for _ in range(min(max_len, int(src.size(1) * 1.6) + 10)):
+            nxt = self.decode(tgt, mem, pad)[:, -1].argmax(-1, keepdim=True)
+            tgt = torch.cat([tgt, nxt], 1)
+            done |= nxt.squeeze(1) == EOS
+            if done.all():
+                break
+        return _cut(tgt[:, 1:].tolist())
+
+
+def build_model(cfg, src_V, tgt_V, word_V):
+    feat = Featurizer(cfg["features"], src_V, d=cfg.get("emb_dim", 128), word_V=word_V)
+    if cfg["model"] == "lstm":
+        return LSTMSeq2Seq(feat, tgt_V, hid=cfg.get("hid", 256), layers=cfg.get("layers", 2),
+                           dropout=cfg.get("dropout", 0.2))
+    if cfg["model"] == "transformer":
+        return TransformerSeq2Seq(feat, tgt_V, d_model=cfg.get("d_model", 256),
+                                  dropout=cfg.get("dropout", 0.1))
+    raise ValueError(cfg["model"])

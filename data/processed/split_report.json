@@ -1,0 +1,13 @@
+{
+  "raw_rows": 542947,
+  "rows_after_dropping_empty": 542935,
+  "dev_rows": 10918,
+  "train_rows_before_dedup": 532017,
+  "train_rows_after_dedup": 532003,
+  "dev_fraction": 0.02,
+  "seed": 42,
+  "franco_overlap_train_dev": 0,
+  "src_char_vocab": 4123,
+  "tgt_char_vocab": 4936,
+  "word_vocab": 50004
+}

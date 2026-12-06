@@ -1,0 +1,29 @@
+"""Build the dev comparison table and select the best model by dev CER (never by hidden test)."""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import json
+import shutil
+
+from franco2egy import config
+
+rows = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(config.RESULTS_DIR.glob("*_dev_metrics.json"))]
+if not rows:
+    raise SystemExit("No *_dev_metrics.json found. Run scripts/04_evaluate.py first.")
+rows.sort(key=lambda r: r["CER"])
+md = ["# Development-set comparison (own split of dataset.csv; NOT the hidden test)", "",
+      "| experiment | model | features | CER | WER | exact match | dev rows |", "|---|---|---|---|---|---|---|"]
+for r in rows:
+    md.append(f"| {r['name']} | {r['cfg']['model']} | {r['cfg']['features']} | {r['CER']:.4f} | "
+              f"{r['WER']:.4f} | {r['exact_match']:.4f} | {r['n_examples']} |")
+best = rows[0]
+md += ["", f"Selected (lowest dev CER): **{best['name']}**", ""]
+(config.RESULTS_DIR / "comparison.md").write_text("\n".join(md), encoding="utf-8")
+config.CKPT_DIR.mkdir(exist_ok=True)
+shutil.copy(best["ckpt"], config.CKPT_DIR / "best_model.pt")
+(config.RESULTS_DIR / "best_model.json").write_text(json.dumps(
+    {"selected": best["name"], "criterion": "lowest development-set CER", "dev_CER": best["CER"],
+     "dev_WER": best["WER"], "dev_exact_match": best["exact_match"]}, indent=2))
+print("\n".join(md))
+print("copied ->", config.CKPT_DIR / "best_model.pt")

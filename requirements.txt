@@ -1,0 +1,5 @@
+torch>=2.1
+pandas>=2.0
+numpy
+rapidfuzz>=3.0
+gradio>=4.0
