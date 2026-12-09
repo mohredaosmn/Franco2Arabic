@@ -13,10 +13,12 @@ if not rows:
     raise SystemExit("No *_dev_metrics.json found. Run scripts/04_evaluate.py first.")
 rows.sort(key=lambda r: r["CER"])
 md = ["# Development-set comparison (own split of dataset.csv; NOT the hidden test)", "",
-      "| experiment | model | features | CER | WER | exact match | dev rows |", "|---|---|---|---|---|---|---|"]
+      "Headline columns are DOCUMENT level (whole dev documents, as the hidden test will be). Selection = lowest document-level CER.", "",
+      "| experiment | model | features | CER | CER (no diacritics) | WER | exact match | segment CER | dev docs |", "|---|---|---|---|---|---|---|---|---|"]
 for r in rows:
     md.append(f"| {r['name']} | {r['cfg']['model']} | {r['cfg']['features']} | {r['CER']:.4f} | "
-              f"{r['WER']:.4f} | {r['exact_match']:.4f} | {r['n_examples']} |")
+              f"{r['CER_no_diacritics']:.4f} | {r['WER']:.4f} | {r['exact_match']:.4f} | "
+              f"{r['segment_level']['CER']:.4f} | {r['n_docs']} |")
 best = rows[0]
 md += ["", f"Selected (lowest dev CER): **{best['name']}**", ""]
 (config.RESULTS_DIR / "comparison.md").write_text("\n".join(md), encoding="utf-8")

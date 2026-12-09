@@ -1,0 +1,42 @@
+{
+  "args": {
+    "name": "m2_screen_lstm_charword",
+    "model": "lstm",
+    "features": "charword",
+    "epochs": 2,
+    "batch_size": 16,
+    "lr": null,
+    "max_train_rows": 50000,
+    "dev_eval_rows": 3000,
+    "amp": false,
+    "num_workers": 0,
+    "seed": 42
+  },
+  "cfg": {
+    "model": "lstm",
+    "features": "charword",
+    "emb_dim": 128,
+    "hid": 256,
+    "layers": 2,
+    "d_model": 256,
+    "dropout": 0.2
+  },
+  "log": [
+    {
+      "epoch": 1,
+      "train_loss": 1.600395043029785,
+      "dev_subset_CER": 0.2213516626337979,
+      "dev_subset_WER": 0.4374600857585987,
+      "dev_subset_EM": 0.086,
+      "seconds": 795.3
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.9718277312088013,
+      "dev_subset_CER": 0.1918923488202538,
+      "dev_subset_WER": 0.38390657786698296,
+      "dev_subset_EM": 0.109,
+      "seconds": 883.5
+    }
+  ]
+}

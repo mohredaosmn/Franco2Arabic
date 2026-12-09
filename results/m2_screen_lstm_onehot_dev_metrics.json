@@ -1,0 +1,42 @@
+{
+  "CER": 0.25070540129412416,
+  "WER": 0.4816605815217872,
+  "exact_match": 0.0,
+  "CER_no_diacritics": 0.24959399397049062,
+  "n_examples": 300,
+  "char_edits": 166953,
+  "ref_chars": 665933,
+  "word_edits": 54484,
+  "ref_words": 113117,
+  "name": "m2_screen_lstm_onehot",
+  "cfg": {
+    "model": "lstm",
+    "features": "onehot",
+    "emb_dim": 128,
+    "hid": 256,
+    "layers": 2,
+    "d_model": 256,
+    "dropout": 0.2
+  },
+  "segment_level": {
+    "CER": 0.23037398312626373,
+    "WER": 0.46396095091747264,
+    "exact_match": 0.0684,
+    "CER_no_diacritics": 0.2292574216853798,
+    "n_examples": 5000,
+    "char_edits": 73261,
+    "ref_chars": 318009,
+    "word_edits": 25664,
+    "ref_words": 55315
+  },
+  "n_docs": 300,
+  "n_segments": 5000,
+  "split": "development (own split of dataset.csv, NOT the hidden test); headline = document level",
+  "ckpt": "checkpoints/m2_screen_lstm_onehot.pt",
+  "selection_extra": {
+    "name": "m2_screen_lstm_onehot",
+    "epoch": 2,
+    "dev_subset_CER": 0.22647111655871258,
+    "train_rows": 50000
+  }
+}

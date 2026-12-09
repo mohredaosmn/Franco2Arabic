@@ -1,4 +1,4 @@
-torch>=2.1
+torch>=2.3
 pandas>=2.0
 numpy
 rapidfuzz>=3.0

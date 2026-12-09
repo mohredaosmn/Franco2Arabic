@@ -1,0 +1,42 @@
+{
+  "args": {
+    "name": "m2_screen_transformer_ngram",
+    "model": "transformer",
+    "features": "ngram",
+    "epochs": 2,
+    "batch_size": 16,
+    "lr": null,
+    "max_train_rows": 50000,
+    "dev_eval_rows": 3000,
+    "amp": false,
+    "num_workers": 0,
+    "seed": 42
+  },
+  "cfg": {
+    "model": "transformer",
+    "features": "ngram",
+    "emb_dim": 128,
+    "hid": 256,
+    "layers": 2,
+    "d_model": 256,
+    "dropout": 0.1
+  },
+  "log": [
+    {
+      "epoch": 1,
+      "train_loss": 2.651020440940857,
+      "dev_subset_CER": 1.3535910142752987,
+      "dev_subset_WER": 1.8470334215248,
+      "dev_subset_EM": 0.0013333333333333333,
+      "seconds": 479.9
+    },
+    {
+      "epoch": 2,
+      "train_loss": 2.1429769176101683,
+      "dev_subset_CER": 1.07657519627215,
+      "dev_subset_WER": 1.4387677523340328,
+      "dev_subset_EM": 0.0026666666666666666,
+      "seconds": 486.6
+    }
+  ]
+}

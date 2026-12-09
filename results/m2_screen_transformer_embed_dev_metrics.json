@@ -1,0 +1,42 @@
+{
+  "CER": 0.8239567644192434,
+  "WER": 1.2769079802328562,
+  "exact_match": 0.0,
+  "CER_no_diacritics": 0.8248582553555921,
+  "n_examples": 300,
+  "char_edits": 548700,
+  "ref_chars": 665933,
+  "word_edits": 144440,
+  "ref_words": 113117,
+  "name": "m2_screen_transformer_embed",
+  "cfg": {
+    "model": "transformer",
+    "features": "embed",
+    "emb_dim": 128,
+    "hid": 256,
+    "layers": 2,
+    "d_model": 256,
+    "dropout": 0.1
+  },
+  "segment_level": {
+    "CER": 0.848815599558503,
+    "WER": 1.3153755762451416,
+    "exact_match": 0.0014,
+    "CER_no_diacritics": 0.8499019688191498,
+    "n_examples": 5000,
+    "char_edits": 269931,
+    "ref_chars": 318009,
+    "word_edits": 72760,
+    "ref_words": 55315
+  },
+  "n_docs": 300,
+  "n_segments": 5000,
+  "split": "development (own split of dataset.csv, NOT the hidden test); headline = document level",
+  "ckpt": "checkpoints/m2_screen_transformer_embed.pt",
+  "selection_extra": {
+    "name": "m2_screen_transformer_embed",
+    "epoch": 2,
+    "dev_subset_CER": 0.8537125286615455,
+    "train_rows": 50000
+  }
+}

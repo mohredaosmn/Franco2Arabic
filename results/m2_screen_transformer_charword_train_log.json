@@ -1,0 +1,42 @@
+{
+  "args": {
+    "name": "m2_screen_transformer_charword",
+    "model": "transformer",
+    "features": "charword",
+    "epochs": 2,
+    "batch_size": 16,
+    "lr": null,
+    "max_train_rows": 50000,
+    "dev_eval_rows": 3000,
+    "amp": false,
+    "num_workers": 0,
+    "seed": 42
+  },
+  "cfg": {
+    "model": "transformer",
+    "features": "charword",
+    "emb_dim": 128,
+    "hid": 256,
+    "layers": 2,
+    "d_model": 256,
+    "dropout": 0.1
+  },
+  "log": [
+    {
+      "epoch": 1,
+      "train_loss": 2.830614129867554,
+      "dev_subset_CER": 1.3056932131573664,
+      "dev_subset_WER": 1.8661922573974394,
+      "dev_subset_EM": 0.0006666666666666666,
+      "seconds": 440.5
+    },
+    {
+      "epoch": 2,
+      "train_loss": 2.3129018706893922,
+      "dev_subset_CER": 1.0084690243979755,
+      "dev_subset_WER": 1.4305872335249217,
+      "dev_subset_EM": 0.0003333333333333333,
+      "seconds": 456.9
+    }
+  ]
+}

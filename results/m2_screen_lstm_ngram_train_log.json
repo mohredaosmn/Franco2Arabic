@@ -1,0 +1,42 @@
+{
+  "args": {
+    "name": "m2_screen_lstm_ngram",
+    "model": "lstm",
+    "features": "ngram",
+    "epochs": 2,
+    "batch_size": 16,
+    "lr": null,
+    "max_train_rows": 50000,
+    "dev_eval_rows": 3000,
+    "amp": false,
+    "num_workers": 0,
+    "seed": 42
+  },
+  "cfg": {
+    "model": "lstm",
+    "features": "ngram",
+    "emb_dim": 128,
+    "hid": 256,
+    "layers": 2,
+    "d_model": 256,
+    "dropout": 0.2
+  },
+  "log": [
+    {
+      "epoch": 1,
+      "train_loss": 1.6123043836021422,
+      "dev_subset_CER": 0.21010894028888724,
+      "dev_subset_WER": 0.43110421798497706,
+      "dev_subset_EM": 0.08133333333333333,
+      "seconds": 778.0
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.9831904059410095,
+      "dev_subset_CER": 0.1861230570906286,
+      "dev_subset_WER": 0.38211233768208497,
+      "dev_subset_EM": 0.105,
+      "seconds": 824.9
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "CER": 0.24147173964948426,
+  "WER": 0.46925749445264636,
+  "exact_match": 0.0,
+  "CER_no_diacritics": 0.24032697219592444,
+  "n_examples": 300,
+  "char_edits": 160804,
+  "ref_chars": 665933,
+  "word_edits": 53081,
+  "ref_words": 113117,
+  "name": "m2_lstm_embed",
+  "cfg": {
+    "model": "lstm",
+    "features": "embed",
+    "emb_dim": 128,
+    "hid": 256,
+    "layers": 2,
+    "d_model": 256,
+    "dropout": 0.2
+  },
+  "segment_level": {
+    "CER": 0.21989314767821036,
+    "WER": 0.4539636626593148,
+    "exact_match": 0.068,
+    "CER_no_diacritics": 0.21875768331200393,
+    "n_examples": 5000,
+    "char_edits": 69928,
+    "ref_chars": 318009,
+    "word_edits": 25111,
+    "ref_words": 55315
+  },
+  "n_docs": 300,
+  "n_segments": 5000,
+  "split": "development (own split of dataset.csv, NOT the hidden test); headline = document level",
+  "ckpt": "checkpoints/m2_lstm_embed.pt",
+  "selection_extra": {
+    "name": "m2_lstm_embed",
+    "epoch": 1,
+    "dev_subset_CER": 0.1939843793275356,
+    "train_rows": 50000
+  }
+}

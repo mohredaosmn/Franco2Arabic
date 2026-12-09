@@ -1,0 +1,34 @@
+{
+  "args": {
+    "name": "m2_lstm_embed",
+    "model": "lstm",
+    "features": "embed",
+    "epochs": 1,
+    "batch_size": 16,
+    "lr": null,
+    "max_train_rows": 50000,
+    "dev_eval_rows": 300,
+    "amp": false,
+    "num_workers": 0,
+    "seed": 42
+  },
+  "cfg": {
+    "model": "lstm",
+    "features": "embed",
+    "emb_dim": 128,
+    "hid": 256,
+    "layers": 2,
+    "d_model": 256,
+    "dropout": 0.2
+  },
+  "log": [
+    {
+      "epoch": 1,
+      "train_loss": 1.6215273608016967,
+      "dev_subset_CER": 0.1939843793275356,
+      "dev_subset_WER": 0.42972275950999356,
+      "dev_subset_EM": 0.10333333333333333,
+      "seconds": 741.3
+    }
+  ]
+}

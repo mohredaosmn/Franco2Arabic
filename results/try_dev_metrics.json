@@ -1,0 +1,42 @@
+{
+  "CER": 2.992225993649403,
+  "WER": 3.4326059050064184,
+  "exact_match": 0.0,
+  "CER_no_diacritics": 2.997477240320281,
+  "n_examples": 5,
+  "char_edits": 27328,
+  "ref_chars": 9133,
+  "word_edits": 5348,
+  "ref_words": 1558,
+  "name": "try",
+  "cfg": {
+    "model": "lstm",
+    "features": "embed",
+    "emb_dim": 128,
+    "hid": 256,
+    "layers": 2,
+    "d_model": 256,
+    "dropout": 0.2
+  },
+  "segment_level": {
+    "CER": 1.706555005804461,
+    "WER": 2.1457145929669856,
+    "exact_match": 0.0,
+    "CER_no_diacritics": 1.7109712717189354,
+    "n_examples": 5000,
+    "char_edits": 549794,
+    "ref_chars": 322166,
+    "word_edits": 119718,
+    "ref_words": 55794
+  },
+  "n_docs": 5,
+  "n_segments": 5000,
+  "split": "development (own split of dataset.csv, NOT the hidden test); headline = document level",
+  "ckpt": "checkpoints/try.pt",
+  "selection_extra": {
+    "name": "try",
+    "epoch": 1,
+    "dev_subset_CER": 2.2950871969374735,
+    "train_rows": 20000
+  }
+}

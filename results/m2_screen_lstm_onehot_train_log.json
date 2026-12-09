@@ -1,0 +1,42 @@
+{
+  "args": {
+    "name": "m2_screen_lstm_onehot",
+    "model": "lstm",
+    "features": "onehot",
+    "epochs": 2,
+    "batch_size": 16,
+    "lr": null,
+    "max_train_rows": 50000,
+    "dev_eval_rows": 3000,
+    "amp": false,
+    "num_workers": 0,
+    "seed": 42
+  },
+  "cfg": {
+    "model": "lstm",
+    "features": "onehot",
+    "emb_dim": 128,
+    "hid": 256,
+    "layers": 2,
+    "d_model": 256,
+    "dropout": 0.2
+  },
+  "log": [
+    {
+      "epoch": 1,
+      "train_loss": 2.319794958534241,
+      "dev_subset_CER": 0.32863829922125126,
+      "dev_subset_WER": 0.6066660584496548,
+      "dev_subset_EM": 0.034,
+      "seconds": 738.3
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.3395820418930053,
+      "dev_subset_CER": 0.22647111655871258,
+      "dev_subset_WER": 0.460024936897485,
+      "dev_subset_EM": 0.07,
+      "seconds": 795.1
+    }
+  ]
+}

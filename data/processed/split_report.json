@@ -7,7 +7,27 @@
   "dev_fraction": 0.02,
   "seed": 42,
   "franco_overlap_train_dev": 0,
-  "src_char_vocab": 4123,
-  "tgt_char_vocab": 4936,
-  "word_vocab": 50004
+  "train_docs_segmented": 25000,
+  "train_segments_before_dedup": 736016,
+  "train_segments": 500000,
+  "dev_docs": 10918,
+  "dev_segments": 5000,
+  "dev_segments_removed_as_seen_in_train": 791,
+  "alignment_stats_train": {
+    "documents": 25000,
+    "L1_equal_unit_count": 20899,
+    "L2_equal_unit_count": 79782,
+    "pairs_kept": 736016,
+    "dropped_too_long": 19400,
+    "L1_dp_aligned": 4101,
+    "L1_dropped_length_ratio": 1523,
+    "L1_dropped_insert_delete": 6129,
+    "L2_dropped_length_ratio": 2408,
+    "L2_dp_aligned": 7975,
+    "L2_dropped_insert_delete": 5431
+  },
+  "src_char_vocab": 170,
+  "tgt_char_vocab": 205,
+  "word_vocab": 50004,
+  "char_min_count": 20
 }

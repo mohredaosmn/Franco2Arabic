@@ -1,0 +1,42 @@
+{
+  "CER": 0.20034297744668006,
+  "WER": 0.3886948911304225,
+  "exact_match": 0.0,
+  "CER_no_diacritics": 0.19908970362688685,
+  "n_examples": 300,
+  "char_edits": 133415,
+  "ref_chars": 665933,
+  "word_edits": 43968,
+  "ref_words": 113117,
+  "name": "m2_screen_lstm_ngram",
+  "cfg": {
+    "model": "lstm",
+    "features": "ngram",
+    "emb_dim": 128,
+    "hid": 256,
+    "layers": 2,
+    "d_model": 256,
+    "dropout": 0.2
+  },
+  "segment_level": {
+    "CER": 0.18889402501187072,
+    "WER": 0.3859893338154208,
+    "exact_match": 0.107,
+    "CER_no_diacritics": 0.18773759164812165,
+    "n_examples": 5000,
+    "char_edits": 60070,
+    "ref_chars": 318009,
+    "word_edits": 21351,
+    "ref_words": 55315
+  },
+  "n_docs": 300,
+  "n_segments": 5000,
+  "split": "development (own split of dataset.csv, NOT the hidden test); headline = document level",
+  "ckpt": "checkpoints/m2_screen_lstm_ngram.pt",
+  "selection_extra": {
+    "name": "m2_screen_lstm_ngram",
+    "epoch": 2,
+    "dev_subset_CER": 0.1861230570906286,
+    "train_rows": 50000
+  }
+}
