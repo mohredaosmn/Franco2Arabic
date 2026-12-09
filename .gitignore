@@ -1,0 +1,4 @@
+data/dataset.csv
+data/processed/
+checkpoints/*.pt
+__pycache__/
