@@ -3,12 +3,25 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import argparse
 import json
 import shutil
 
 from franco2egy import config
 
-rows = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(config.RESULTS_DIR.glob("*_dev_metrics.json"))]
+ap = argparse.ArgumentParser()
+ap.add_argument("--names", nargs="+", help="compare only these experiment names")
+a = ap.parse_args()
+
+if a.names:
+    metric_paths = [config.RESULTS_DIR / f"{name}_dev_metrics.json" for name in a.names]
+    missing = [p for p in metric_paths if not p.is_file()]
+    if missing:
+        raise SystemExit("Missing evaluation results: " + ", ".join(str(p) for p in missing))
+else:
+    metric_paths = sorted(config.RESULTS_DIR.glob("*_dev_metrics.json"))
+
+rows = [json.loads(p.read_text(encoding="utf-8")) for p in metric_paths]
 if not rows:
     raise SystemExit("No *_dev_metrics.json found. Run scripts/04_evaluate.py first.")
 rows.sort(key=lambda r: r["CER"])

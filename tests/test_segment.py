@@ -1,0 +1,38 @@
+import unittest
+from collections import Counter
+
+from franco2egy.segment import _aligned_pairs
+
+
+class SegmentAlignmentTests(unittest.TestCase):
+    def test_preserves_valid_prefix_when_target_has_trailing_units(self):
+        source = [
+            "s0" + "a" * 100,
+            "s1" + "a" * 56,
+            "s2" + "a" * 119,
+        ]
+        target = [
+            "t0" + "ا" * 110,
+            "t1" + "ا" * 38,
+            "t2" + "ا" * 122,
+            "t3" + "ا" * 49,
+        ]
+        stats = Counter()
+
+        pairs = _aligned_pairs(source, target, stats, "L1_")
+
+        self.assertEqual(pairs, list(zip(source, target[:3])))
+        self.assertEqual(stats["L1_dropped_insert_delete"], 1)
+
+    def test_uses_dynamic_alignment_when_prefix_lengths_are_implausible(self):
+        source = ["a" * 100, "b" * 100, "c" * 100]
+        target = ["ا" * 15, "ب" * 100, "ج" * 100, "د" * 50]
+        stats = Counter()
+
+        _aligned_pairs(source, target, stats, "L1_")
+
+        self.assertEqual(stats["L1_dp_aligned"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

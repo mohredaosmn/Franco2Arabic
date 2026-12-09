@@ -20,16 +20,28 @@ Memory note: a 3 GB CSV loaded with pandas can need >10 GB RAM. If you run out, 
 ## Pipeline
 ```bash
 python scripts/01_audit_data.py                 # -> results/data_audit.md  (no rows printed; add --show_samples N to see some)
-python scripts/02_prepare_data.py               # -> data/processed/{train,dev}.csv, vocab.json, split_report.json
+python scripts/02_prepare_data.py               # -> data/processed/{train_segments,dev_segments,dev_docs}.csv, vocab.json, split_report.json
 # quick trial first (recommended):
-python scripts/03_train.py --name try --model lstm --features embed --epochs 1 --max_train_rows 50000 --amp
-python scripts/04_evaluate.py --ckpt checkpoints/try.pt
+python scripts/03_train.py --name try --model lstm --features embed --epochs 1 --max_train_rows 50000 --batch_size 16
+python scripts/04_evaluate.py --ckpt checkpoints/try.pt --batch_size 16
 # everything (7 experiments), then pick the best by DEV CER:
-bash run_all.sh                                 # env: EPOCHS=8 BS=128 MAXROWS=0
+EPOCHS=8 BS=16 MAXROWS=0 bash run_all.sh
 python scripts/05_compare_and_select.py         # -> results/comparison.md, checkpoints/best_model.pt
 ```
-Single experiment: `python scripts/03_train.py --name lstm_ngram --model lstm --features ngram --epochs 8 --amp`
-then `python scripts/04_evaluate.py --ckpt checkpoints/lstm_ngram.pt`.
+When `results/` contains metrics from older runs, pass `--names run1 run2 ...` to compare only the current
+experiments.
+`run_all.sh` reruns audit and data preparation before training. To train only one configuration using
+already prepared data:
+```bash
+python scripts/03_train.py --name final_lstm_ngram --model lstm --features ngram \
+  --epochs 8 --batch_size 16 --max_train_rows 0 --dev_eval_rows 3000
+python scripts/04_evaluate.py --ckpt checkpoints/final_lstm_ngram.pt --batch_size 16
+```
+
+### Apple Silicon
+`franco2egy.infer.get_device()` selects Apple MPS automatically when available. On this Mac, batch size 128
+ran out of MPS memory; batch size 16 completed training. Training AMP is enabled only for CUDA, so `--amp`
+does not accelerate MPS.
 
 ## Demo
 ```bash
@@ -56,11 +68,20 @@ Change with `--id_col --text_col --out_col`.
   label smoothing 0.05, AdamW, warm-up + cosine LR, gradient clipping.
 * **Long inputs:** training rows longer than 160/200 chars are skipped; at inference text is split into <=100-char
   word-boundary chunks, decoded separately, and re-joined.
+* **Document alignment:** when sentence counts differ, a same-position prefix is used only if at least 90% of its
+  pairs pass the existing length-ratio check; remaining units are treated as unmatched. Otherwise, length-based
+  dynamic alignment is used, and low-ratio pairs are discarded.
 * **Metrics** (`franco2egy/metrics.py`): corpus-level CER = char edit distance / reference chars; WER = word edit
   distance / reference words; exact match = fraction identical. Both sides NFKC + whitespace-collapsed.
   Decoding is greedy (no beam search).
 
-## Tested here vs. NOT tested here
-Verified in the build sandbox on a 17-row toy file (plumbing only, NOT real data; no real scores): audit, prepare, all 7
-model/feature combinations train, evaluate, compare/select, predict, CLI demo. NOT verified: anything on the real
-`dataset.csv`, GPU/AMP path, the gradio web UI, training time/accuracy, memory use on 3 GB.
+## Tested here vs. not tested here
+Verified on the provided dataset: all seven configurations were screened on the same 50,000 prepared segments
+for two epochs; the selected LSTM + n-gram model was trained on all 500,000 prepared segments for eight epochs
+on Apple MPS, and selected as `checkpoints/best_model.pt`. Reported final metrics are from a 300-document and
+5,000-segment development sample. The CLI demo was run successfully. These are development results, not
+hidden-test scores.
+
+Not verified: hidden-test predictions (the test file has not been supplied), the Gradio web UI, and CUDA AMP.
+The current prepared training set contains 500,000 segments produced from 25,000 training documents; it does not
+include every document in the raw training split. See `data/processed/split_report.json`.

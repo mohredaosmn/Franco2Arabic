@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Full pipeline. Run from the project root:  bash run_all.sh
-# Env: EPOCHS (default 8), BS (default 128), MAXROWS (0 = all training rows)
+# Env: EPOCHS (default 8), BS (default 16; safe for Apple MPS), MAXROWS (0 = all training rows)
 set -euo pipefail
-EPOCHS=${EPOCHS:-8}; BS=${BS:-128}; MAXROWS=${MAXROWS:-0}
+EPOCHS=${EPOCHS:-8}; BS=${BS:-16}; MAXROWS=${MAXROWS:-0}
 python scripts/01_audit_data.py
 python scripts/02_prepare_data.py
 for cfg in "lstm onehot" "lstm embed" "lstm ngram" "lstm charword" "transformer embed" "transformer ngram" "transformer charword"; do

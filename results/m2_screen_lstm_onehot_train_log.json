@@ -24,19 +24,19 @@
   "log": [
     {
       "epoch": 1,
-      "train_loss": 2.319794958534241,
-      "dev_subset_CER": 0.32863829922125126,
-      "dev_subset_WER": 0.6066660584496548,
-      "dev_subset_EM": 0.034,
-      "seconds": 738.3
+      "train_loss": 2.6153198698806763,
+      "dev_subset_CER": 0.7635475130636733,
+      "dev_subset_WER": 0.9835474139271607,
+      "dev_subset_EM": 0.0,
+      "seconds": 722.9
     },
     {
       "epoch": 2,
-      "train_loss": 1.3395820418930053,
-      "dev_subset_CER": 0.22647111655871258,
-      "dev_subset_WER": 0.460024936897485,
-      "dev_subset_EM": 0.07,
-      "seconds": 795.1
+      "train_loss": 2.1464236336517333,
+      "dev_subset_CER": 0.6952293400425779,
+      "dev_subset_WER": 0.9648555344757876,
+      "dev_subset_EM": 0.0003333333333333333,
+      "seconds": 790.9
     }
   ]
 }
