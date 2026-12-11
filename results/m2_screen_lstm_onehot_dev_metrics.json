@@ -1,12 +1,12 @@
 {
-  "CER": 0.25070540129412416,
-  "WER": 0.4816605815217872,
+  "CER": 0.6804678548742892,
+  "WER": 0.9345191262144505,
   "exact_match": 0.0,
-  "CER_no_diacritics": 0.24959399397049062,
+  "CER_no_diacritics": 0.6805037334493279,
   "n_examples": 300,
-  "char_edits": 166953,
+  "char_edits": 453146,
   "ref_chars": 665933,
-  "word_edits": 54484,
+  "word_edits": 105710,
   "ref_words": 113117,
   "name": "m2_screen_lstm_onehot",
   "cfg": {
@@ -19,15 +19,15 @@
     "dropout": 0.2
   },
   "segment_level": {
-    "CER": 0.23037398312626373,
-    "WER": 0.46396095091747264,
-    "exact_match": 0.0684,
-    "CER_no_diacritics": 0.2292574216853798,
+    "CER": 0.6943356505623021,
+    "WER": 0.9634539725158957,
+    "exact_match": 0.0002,
+    "CER_no_diacritics": 0.6945446187513353,
     "n_examples": 5000,
-    "char_edits": 73261,
-    "ref_chars": 318009,
-    "word_edits": 25664,
-    "ref_words": 55315
+    "char_edits": 215042,
+    "ref_chars": 309709,
+    "word_edits": 51671,
+    "ref_words": 53631
   },
   "n_docs": 300,
   "n_segments": 5000,
@@ -36,7 +36,7 @@
   "selection_extra": {
     "name": "m2_screen_lstm_onehot",
     "epoch": 2,
-    "dev_subset_CER": 0.22647111655871258,
+    "dev_subset_CER": 0.6952293400425779,
     "train_rows": 50000
   }
 }

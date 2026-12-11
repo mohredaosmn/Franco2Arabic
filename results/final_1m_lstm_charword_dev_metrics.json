@@ -1,0 +1,42 @@
+{
+  "CER": 0.14260743948715562,
+  "WER": 0.23680790685750153,
+  "exact_match": 0.0,
+  "CER_no_diacritics": 0.14133374673953453,
+  "n_examples": 300,
+  "char_edits": 94967,
+  "ref_chars": 665933,
+  "word_edits": 26787,
+  "ref_words": 113117,
+  "name": "final_1m_lstm_charword",
+  "cfg": {
+    "model": "lstm",
+    "features": "charword",
+    "emb_dim": 128,
+    "hid": 256,
+    "layers": 2,
+    "d_model": 256,
+    "dropout": 0.2
+  },
+  "segment_level": {
+    "CER": 0.085901961034162,
+    "WER": 0.18684084812405835,
+    "exact_match": 0.3316,
+    "CER_no_diacritics": 0.08441954575506802,
+    "n_examples": 5000,
+    "char_edits": 26966,
+    "ref_chars": 313916,
+    "word_edits": 10169,
+    "ref_words": 54426
+  },
+  "n_docs": 300,
+  "n_segments": 5000,
+  "split": "development (own split of dataset.csv, NOT the hidden test); headline = document level",
+  "ckpt": "checkpoints/final_1m_lstm_charword.pt",
+  "selection_extra": {
+    "name": "final_1m_lstm_charword",
+    "epoch": 8,
+    "dev_subset_CER": 0.08682471448736045,
+    "train_rows": 1000000
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "args": {
+    "name": "final_1m_lstm_charword",
+    "model": "lstm",
+    "features": "charword",
+    "epochs": 8,
+    "batch_size": 16,
+    "lr": null,
+    "max_train_rows": 0,
+    "dev_eval_rows": 3000,
+    "amp": false,
+    "num_workers": 0,
+    "seed": 42
+  },
+  "cfg": {
+    "model": "lstm",
+    "features": "charword",
+    "emb_dim": 128,
+    "hid": 256,
+    "layers": 2,
+    "d_model": 256,
+    "dropout": 0.2
+  },
+  "log": [
+    {
+      "epoch": 1,
+      "train_loss": 0.8108939124965667,
+      "dev_subset_CER": 0.10771953462509089,
+      "dev_subset_WER": 0.23896264279098486,
+      "dev_subset_EM": 0.23166666666666666,
+      "seconds": 15944.5
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.7122538065137863,
+      "dev_subset_CER": 0.09814897985371487,
+      "dev_subset_WER": 0.22151898734177214,
+      "dev_subset_EM": 0.25666666666666665,
+      "seconds": 16175.4
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6928627238359452,
+      "dev_subset_CER": 0.09989734377005005,
+      "dev_subset_WER": 0.21716579191108368,
+      "dev_subset_EM": 0.2796666666666667,
+      "seconds": 15943.5
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.6793293885602951,
+      "dev_subset_CER": 0.09270071431626674,
+      "dev_subset_WER": 0.20632911392405062,
+      "dev_subset_EM": 0.29433333333333334,
+      "seconds": 16088.7
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.6676212318887711,
+      "dev_subset_CER": 0.09055669618033278,
+      "dev_subset_WER": 0.20071009570855203,
+      "dev_subset_EM": 0.30533333333333335,
+      "seconds": 16570.7
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.6570185264930725,
+      "dev_subset_CER": 0.0880116771461568,
+      "dev_subset_WER": 0.19462797159617165,
+      "dev_subset_EM": 0.31733333333333336,
+      "seconds": 16529.7
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.6483894865989686,
+      "dev_subset_CER": 0.08698511484665726,
+      "dev_subset_WER": 0.19221982093238654,
+      "dev_subset_EM": 0.318,
+      "seconds": 16573.8
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.6429811955046654,
+      "dev_subset_CER": 0.08682471448736045,
+      "dev_subset_WER": 0.1913862303179994,
+      "dev_subset_EM": 0.323,
+      "seconds": 16462.0
+    }
+  ]
+}

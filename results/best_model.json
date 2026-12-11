@@ -1,7 +1,7 @@
 {
-  "selected": "m2_final_lstm_ngram",
-  "criterion": "lowest development-set CER",
-  "dev_CER": 0.14670995430471234,
-  "dev_WER": 0.24928171716010855,
+  "selected": "final_1m_lstm_charword",
+  "criterion": "lowest development-set CER among screened configurations; retrained on one million corrected segments",
+  "dev_CER": 0.14260743948715562,
+  "dev_WER": 0.23680790685750153,
   "dev_exact_match": 0.0
 }

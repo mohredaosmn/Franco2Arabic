@@ -33,9 +33,10 @@ experiments.
 `run_all.sh` reruns audit and data preparation before training. To train only one configuration using
 already prepared data:
 ```bash
-python scripts/03_train.py --name final_lstm_ngram --model lstm --features ngram \
+python scripts/02_prepare_data.py --max_train_docs 80000 --max_train_segments 1000000
+python scripts/03_train.py --name final_1m_lstm_charword --model lstm --features charword \
   --epochs 8 --batch_size 16 --max_train_rows 0 --dev_eval_rows 3000
-python scripts/04_evaluate.py --ckpt checkpoints/final_lstm_ngram.pt --batch_size 16
+python scripts/04_evaluate.py --ckpt checkpoints/final_1m_lstm_charword.pt --batch_size 16
 ```
 
 ### Apple Silicon
@@ -77,11 +78,12 @@ Change with `--id_col --text_col --out_col`.
 
 ## Tested here vs. not tested here
 Verified on the provided dataset: all seven configurations were screened on the same 50,000 prepared segments
-for two epochs; the selected LSTM + n-gram model was trained on all 500,000 prepared segments for eight epochs
-on Apple MPS, and selected as `checkpoints/best_model.pt`. Reported final metrics are from a 300-document and
-5,000-segment development sample. The CLI demo was run successfully. These are development results, not
-hidden-test scores.
+for two epochs; the selected LSTM + charword configuration was trained on 1,000,000 prepared segments from
+80,000 training documents for eight epochs on Apple MPS. Its development CER/WER were 0.1426/0.2368 at
+document level and 0.0859/0.1868 at segment level. `checkpoints/best_model.pt` contains this final model.
+Metrics are from a 300-document and 5,000-segment development sample. The CLI demo was run successfully.
+These are development results, not hidden-test scores.
 
 Not verified: hidden-test predictions (the test file has not been supplied), the Gradio web UI, and CUDA AMP.
-The current prepared training set contains 500,000 segments produced from 25,000 training documents; it does not
+The prepared training set contains 1,000,000 segments produced from 80,000 training documents; it does not
 include every document in the raw training split. See `data/processed/split_report.json`.

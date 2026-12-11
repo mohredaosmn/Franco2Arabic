@@ -2,145 +2,145 @@
 
 Development split (own split), greedy decoding. Details below are on aligned dev SEGMENTS.
 
-Document level (300 docs): CER=0.8240 (no diacritics 0.8249) WER=1.2769 exact=0.0000
-Segment level (5000 segs): CER=0.8488 (no diacritics 0.8499) WER=1.3154 exact=0.0014
+Document level (300 docs): CER=0.7584 (no diacritics 0.7590) WER=1.1887 exact=0.0000
+Segment level (5000 segs): CER=0.7868 (no diacritics 0.7877) WER=1.2523 exact=0.0018
 
 ## Breakdown (segments)
 
 | subset | n | CER | exact |
 |---|---|---|---|
-| contains digits (as letters or numbers) | 4445 | 0.8528 | 0.0013 |
-| contains a standalone number token | 378 | 0.9554 | 0.0000 |
-| no digits | 555 | 0.7900 | 0.0018 |
-| has word not in word-vocab (count<5) | 4649 | 0.8548 | 0.0006 |
-| all words in vocab | 351 | 0.6934 | 0.0114 |
-| len <= 30 chars | 811 | 0.6137 | 0.0086 |
-| 31-80 | 2070 | 0.7821 | 0.0000 |
-| >80 | 2119 | 0.8973 | 0.0000 |
+| contains digits (as letters or numbers) | 4462 | 0.7892 | 0.0011 |
+| contains a standalone number token | 310 | 0.8703 | 0.0000 |
+| no digits | 538 | 0.7514 | 0.0074 |
+| has word not in word-vocab (count<5) | 4639 | 0.7910 | 0.0015 |
+| all words in vocab | 361 | 0.6898 | 0.0055 |
+| len <= 30 chars | 786 | 0.5614 | 0.0115 |
+| 31-80 | 2140 | 0.7113 | 0.0000 |
+| >80 | 2074 | 0.8414 | 0.0000 |
 
 ## Most frequent character errors (reference -> predicted)
 
-- ` ` -> `ل`: 1445
-- `ي` -> `ا`: 1338
-- `و` -> `ا`: 1154
-- ` ` -> `ا`: 1052
-- `ي` -> `ل`: 1018
-- `ي` -> `م`: 975
-- `ع` -> `ا`: 935
-- `و` -> `ل`: 926
-- `ب` -> `ا`: 910
-- `و` -> ` `: 901
-- `ن` -> `ل`: 879
-- `ب` -> `ل`: 869
-- `م` -> `ا`: 826
-- `ت` -> `ل`: 819
-- `ا` -> `ي`: 819
-- ` ` -> `م`: 802
-- `ك` -> `ا`: 760
-- `ي` -> ` `: 749
-- `ر` -> `ل`: 730
-- `و` -> `م`: 683
-- `أ` -> `ا`: 645
-- `ا` -> `م`: 638
-- `ر` -> ` `: 632
-- `ت` -> `م`: 627
-- `ا` -> ` `: 615
+- ` ` -> `ل`: 1509
+- `ي` -> `ا`: 1285
+- `ي` -> `ل`: 1076
+- ` ` -> `ا`: 1022
+- `و` -> `ا`: 966
+- `ي` -> `م`: 921
+- `ن` -> `ل`: 875
+- `ع` -> `ا`: 852
+- `و` -> `ل`: 837
+- `ا` -> `ي`: 790
+- `ي` -> ` `: 776
+- `ت` -> `ل`: 768
+- `م` -> `ا`: 754
+- `ر` -> `ل`: 747
+- `ب` -> `ل`: 743
+- `و` -> ` `: 739
+- `ا` -> ` `: 736
+- `ب` -> `ا`: 724
+- `ا` -> `م`: 652
+- `ت` -> `ا`: 621
+- `ر` -> ` `: 618
+- `س` -> `ل`: 608
+- `ه` -> ` `: 602
+- ` ` -> `م`: 601
+- `ة` -> `ن`: 590
 
-Most often missed (deleted): `ا`:2386, ` `:1787, `ي`:1643, `ة`:1379, `و`:1358, `م`:989, `ت`:959, `ل`:951, `ن`:872, `ر`:861, `ب`:850, `ه`:684
-Most often spurious (inserted): `ا`:26439, `ل`:20762, ` `:18093, `م`:10930, `ي`:9091, `ت`:6123, `ن`:5608, `و`:4853, `ة`:3497, `ر`:3276, `ع`:2906, `ب`:2426
+Most often missed (deleted): `ا`:2697, `ي`:1828, ` `:1759, `ة`:1357, `و`:1328, `م`:940, `ت`:868, `ل`:820, `ن`:787, `ر`:782, `ب`:717, `ه`:689
+Most often spurious (inserted): `ا`:20838, `ل`:17380, ` `:14966, `م`:8223, `ي`:6466, `ت`:5843, `و`:5030, `ن`:4687, `ب`:2879, `ع`:2806, `ر`:2420, `ة`:2387
 
 ## Worst segments (highest per-segment CER; may include misalignments)
 
-- Franco: `w fe el-nehya el-khaleya el-mansoga bet5ale2 sajada fareda men nafsa.`
-  - ref : 7، 257 - 267
-  - pred: وفي النها الي الخليا المجنا بستخدام الستخداف المناس في المناس في الأسن.
-- Franco: `momken 3'adame el-wark tet3'arred lel-kasr aw el-5al3, w men el-sha2e3 en el-3adamat el-wark teb2a akter heshya ma3 el-ta2dem fel 3omor,`
-  - ref : يمكن أن تصبح عظام الورك أكثر هشاشة مع التقدم في العمر،
-  - pred: ممكن عاد مع الموركت التريك العرض الأست المع المرض المع المن المع الماتخدات المع المرات المع المالية المن الأو المع المالية المن التخر الية المعالية المالترالية المالت المع المن المن المعالية المالتخرالية الية المعالية المالمالية 
-- Franco: `dah`
-  - ref : ده
-  - pred: ده هههها!
-- Franco: `e7na bn2dm aktar mn mrd n2afda 3la batagwnya - khbra2 alsfr bta3tna h2dm lk bab t2dr mnk 3'ysh t2gryba alakl wal2ghany walt2alyd bta3t abna2 3mwmnta fe waldfa,`
-  - ref : لو لسه ماسمعتش كفاية عشان تتواصل معانا وتبدأ في تخطيط رحلتك الحلم،
-  - pred: احنا بقدم كتر من من من الدرف على والتقد بتعد والأنا بتقى البي والأكتر بين المن الأكت بير المن التقدر بال التقات بالت العد المالية بي المن التقرات البي التخدر الي المن المن الت المع المن المن الكت بير المن التقالبي الت المن التخت البي المعالي المن المن المن التقرال
-- Franco: `3amlet burger men dod el da7'en w delwa2ty motawfer fe aktar men 1000 supermarket fe beljeeka w holanda w almanya.`
-  - ref : اتعرض في 2013، كان بتمن 330,000 دولار.
-  - pred: عمل بترج من ردين الحدوا الونات والمواد في من الموات في المرك والمات في المن المرية والمن المن المرية في المن المن المرية المن التالمرية.
-- Franco: `elkatb: linda ross tel: 1300 133 100`
-  - ref : تليفون: ١٣٠٠ ١٣٣ ١٠٠
-  - pred: الكتب الندروس الستول العلي: 10 10 10 10 100 100 10000 100000 100000
-- Franco: `2000؛`
-  - ref : 2000؛
-  - pred: 2000000000000000000
-- Franco: `"shabab el naharda mensaqemeen ben elly 3and'hom foras aswa2,`
-  - ref : بس في السنين اللي بعدها،
-  - pred: "شب البنارض من من المسناق المناقدي العانية في الأور المناس والأور في من السواس والماسان،
-- Franco: `el-doktora sahra long bet2ol en el-sayedat kaman me7tage`
-  - ref : الموضوع عبارة عن خطوات صغيرة."
-  - pred: الدكتور شر الجن بتقل النتسين المكن المحدة المجات من المجات المحتاجة المجات المنات الجات المجات المج
-- Franco: `"a3teqed en elta7'eer hynazer lelwara2 w2awel en 6oyoor elsamman el7agel kant 7aga kwayesa leterbeya elmawashi — sawaa' fe elardeyya el3amma aw el5asa",`
-  - ref : شافوا قيود رعي أكتر في الغرب الأمريكي. الأرباح قليلة، وأسعار اللحوم قليلة،
-  - pred: "عاتقدين التحرين الحرين والي والأور الأو الموارا المواسية والموا المناس المواحية الموات المنية الأواراجة المنية المسية الموالية المستالية المرية المنية المن السية المنية الأوالية المرية المن السية المنية الحية الجية الية المنية المستالية المرية الية المن
-- Franco: `w rakod el-enfa2 3al el-ray3a el-se7ya - w howa etejah tesar3 fe 2011 w 2012,`
-  - ref : متوسط العمر المتوقع انخفض من 78 لـ 74 سنة،
-  - pred: وركد النفي العان العرية الرية السي الحية والست والوجوات في 10 10 10 ورجاعة 10 10 10 1010 1010 والأو 10 1010 1010 10 10101010 101010 1
-- Franco: `[1]`
-  - ref : [1]
-  - pred: |1191919،
-- Franco: `27;`
-  - ref : 27؛
-  - pred: قح حاقي:
-- Franco: `momken yeta7mal 3ajeena a2al men mobaradat amd beta3et "3ala2 el-kelbes w laf el-rafe3a" aw mobaradat intel beta3et "el-daboos el-arba3a el-daaf3".`
-  - ref : مبرد AMD بيلمس تقريباً ثلثين مفرش الحرارة.
-  - pred: ممكن يتحات مع الجاناع المناجادة المعردة بتعد المع البات الباتعد المرات الباتعد المات التعلى المات الأورات البالت المع المال الترالبية.
-- Franco: `bostr`
-  - ref : بوستر
-  - pred: بستستورترتررررترر
+- Franco: `شوف`
+  - ref : شوف
+  - pred: شوفوفوقولوفوات
+- Franco: `kol fe nafs el wa2t 7awaly el dohr`
+  - ref : اشرب ماء كتير
+  - pred: كل في نفس الوقت الحول الحد اللرود الللروا اللروارية
+- Franco: `- piano zaty el 3azf`
+  - ref : - رول بيانو
+  - pred: - بيبنا توزي العلى في في زازازازا
+- Franco: `- el wahda el talta 3ashr: el enteqal mn el mosaawma ll5etam`
+  - ref : - الوحدة الرابعة عشر: مرحلة الاختتام
+  - pred: - الواده اللتعلى التشران المن المن المقات المستخلام المستخلام المستخلام الموالمات المستخلالات المالمالات ا
+- Franco: `auden`
+  - ref : أودن
+  - pred: أدين نونا نا
+- Franco: `w da no'mozaj lel-qarar elly momken yt5od mn magales elmadares 3ashan y3'lan elyoom da fel-mnte2a beta3'toh:`
+  - ref : وفيما يلي نموذج قرار لمجالس المدارس لإعلان هذا اليوم في مناطقهم.
+  - pred: وده نظم الجرال الرقية المن المكن ممن تخدم العشان المستخدات المعالية المن العشان المست العالية المن المن التعالية المالية المن المن التعالية المست المعالية المن المن التعالية المن الم
+- Franco: `- الحصول على فيتامين د الكافي - بنحصل على فيتامين د من الشمس، فمهم إن الطفل يتعرض للشمس لمدة من 5 ل 10 دقايق كل يوم في الأشهر الدافية (تجنب وقت الذروة)،`
+  - ref : اتكلم مع الدكتور أو أخصائي تغذية لو محتاج نصيحة عن طرق زيادة الكالسيوم في نظام الطفل الغذائي
+  - pred: - الحول العلى في المن في المن الدي في المن التستخدم المن المش المن المستعد المن المن المستخدار المن المست المعد المن المن المستخدال الم المن المستخدال الي المن المعالمالي المست المن المن المن المن المستخدالالي المالي المعد المالمسي المالي المن المن المن
+- Franco: `shouf el-taghyyarat fe nafsak w 7'aleek fahmak a3la.`
+  - ref : العمل الشاق مهم أيضاً.
+  - pred: شوف التغير في تانفس كان والحك في المحك على المكان على المال.
+- Franco: `el2ethneen, 12 september 2011`
+  - ref : الاثنين، ١٢ سبتمبر ٢٠١١
+  - pred: التقين نني 1910101010101010101010101010101010101010101،
+- Franco: `elsharika di "metek" di sharika mqawlat kbyra, wby2olw enha kant shghala kways fe elsd mn zaman, wdah elly 5lany mst3rba aktar.`
+  - ref : يعني إزاي فجأة كده يطلعوا يقولوا إن في مشاكل في التصميم؟
+  - pred: الشركيد مديت "مكتير "دي "المشركة مكان والتقبية واللي والتقري بي والمن والكان والي بيس والمن التخد والي والمن الأكان و المشرية والكل ون المشرية والكل والية.
+- Franco: `2 moz gheir nathig mqashoor w mota2a3 m3'abayat`
+  - ref : 2 موز غير ناضج مقشر ومقطع مكعبات
+  - pred: قم زي غرين مجها مشروات موتقع مع مع بيتات عابية عتبية أي بتتعات بيات عاتبية اتتتتتتتيات
+- Franco: `(w.`
+  - ref : (و.
+  - pred: (ووووووو.
+- Franco: `amlaaha myh!`
+  - ref : املاها مية!
+  - pred: أمل هي مهيهم هيه!!!!!!!!!!!!!
+- Franco: `2 ملوك 17:17،`
+  - ref : 2 ملوك 17:17،
+  - pred: قم لوح 11111111111111111111111
+- Franco: `elthlat2, 18 nobember 2014`
+  - ref : الثلاثاء، ١٨ نوفمبر ٢٠١٤
+  - pred: التثل 18 18 101010101010101010101010101010101010101
 
 ## Random incorrect segments
 
-- Franco: `w kaman fe so7b sanawy 3alelgaiza elkoobra elly hya malion geneh!`
-  - ref : وكمان في سحب سنوي على الجايزة الكبرى اللي هي مليون جنيه!
-  - pred: وكمان في صح بحب والجز العلى الكرية اللي اللي الجنية الي المنية الجها اليها المنية الجينية
-- Franco: `el-trgma: "ya lhwey, ezay 2derty tb5ty lmoda 97 sa3a.`
-  - ref : الترجمة: "يا لهوي، ازاي قدرتي تطبخي لمدة ٩٧ ساعة.
-  - pred: الترجم "الي هي وزي دي الي بتخدر متحد المع الحد على المستح.
-- Franco: `dah lazzem yet3aqab 3ashan yekoon 3ebra le ghayroh.`
-  - ref : ده لازم يتعاقب عشان يكون عبرة لغيره.
-  - pred: ده الزمي تقعي بعشان عشان يكون الغرير بيه الغير غير.
-- Franco: `- w akheeran, eftakry ennak tashge3y el ganab elkhyaly 3andhom bel la3b w el mor7.`
-  - ref : - وأخيراً، افتكري إنك تشجعي الجانب الخيالي عندهم باللعب والمرح.
-  - pred: - و كارين، في تارين كان يتكان عشاج على الجاب الللي بيعلى المن المع المن الحد بي الحروا.
-- Franco: `ya gama3a, elnaharda 3ayez asharak ma3akom 5abar mohem 3an mo2tamar elbe2a elly 7asal mo7'eran fe masr.`
-  - ref : يا جماعة، النهاردة عايز أشارك معاكم خبر مهم عن مؤتمر البيئة اللي حصل مؤخراً في مصر.
-  - pred: يا جمعة، النهاردة عادية أشاركة عشارك مكان مع من المرا بيحم المرا المن المحرات المرا المن المحرات المرية.
-- Franco: `w 3ala raghm men etsa3 el fada2, wada7et seager enna mesh momken ne2dar ne2dar nezor ay kowakeb khareja.`
-  - ref : كما عرض صور دوائر المحاصيل التي أنتجها جسديًا، وهي متطابقة مع تلك التي يفترض أن الكائنات الفضائية قد صنعتها.
-  - pred: وعلى رغم من جمع التصف الدوق واحد والحراجة من كن من كان جرين من كور من كان كور بير كون المن كان المرية كان من كورير المن الكان المن كري.
-- Franco: `el so7'yal media bet 3amel mo2aser gedan fe zeyada el ta3a5ob,`
-  - ref : السوشيال ميديا بقت عامل مؤثر جدا في زيادة التعصب،
-  - pred: السواحية المدية بتعمل المستر الجدين في الأسي بيعد المات في الأكان بيت العد الي بتخدات الي،
-- Franco: `eldawgh' how alah bt5'6 elgaz (elswa2l lly bt5'6) 3shan tzood eldght bt3'ha.`
-  - ref : الضاغط هو آلة بتضغط الغاز (السوائل اللي بتتضغط) عشان تزود الضغط بتاعه.
-  - pred: الدوجه هو هو البتخبال التخزج الللستخدات (الللتخدات (العشان بتعد التخدات الجات العشان التخدات الج التها.
-- Franco: `ya3ny akid hta2ther 3ala nas ketir.`
-  - ref : يعني أكيد هتأثر على ناس كتير.
-  - pred: يعني كايا ده تقدر على الأسانية كتري.
-- Franco: `el mhandes ashraf nweir rayyes slta l'tyaran lmadany 2al en sharikat masr l'l-6eyaran hykon l'lmas2ola 3an l'tshghyl l'awl l'matar,`
-  - ref : المهندس أشرف نوير رئيس سلطة الطيران المدني قال ان شركة مصر للطيران هي اللي هتكون مسئولة عن التشغيل الأول للمطار،
-  - pred: المهندي سار في شرين وري الي السترية التانية المن المن المرات اللمن المستخدار المنية المن المستخدر الية المن المنية المن الأسارالية المالية المرالية المن المن المن الأسترية المرية المن المن المن اللأكلية الية المن المن الم
-- Franco: `bs bdaragat mokhtalafa.`
-  - ref : بس بدرجات مختلفة.
-  - pred: بس بدرجة متختلفة الفات.
-- Franco: `- el defaa ba2a hyesafro mahmoud el wansh w mahmoud 3ala2 w baher el mohamedy w yaser 3ebrahim w ayman ashraf w kareem hafez w omar gaber w omar kamal.`
-  - ref : - الدفاع بقى هيسافروا محمود الونش ومحمود علاء وباهر المحمدي وياسر إبراهيم وأيمن أشرف وكريم حافظ وعمر جابر وعمر كمال.
-  - pred: - الدفافا بقى يهي أي مش فروا مده موا من والمروا والموا والموا والموارية والموا والمع والمرية والموا والمرية والمع والمرية والية والمرية.
-- Franco: `elmasw2en momken yst5dmw elzak2a elest3'na2y le7'lel elmnafseen aw taqyeem t7sen elmo7twa.`
-  - ref : المسوقين ممكن يستخدموا الذكاء الاصطناعي لتحليل المنافسين أو تقييم تحسين المحتوى.
-  - pred: المسوق من كمن يستخدم والكن التقع المن التحق المن المنية المستح المن التحوات المنية.
-- Franco: `nmo el mostawteen el sod2 kan a2wa men el talatenaat ll sab3enaat men el qarn el 19.`
-  - ref : نمو المستوطنات السوداء كان أقوى من التلاتينات للسبعينات من القرن الـ19.
-  - pred: نم المستوات النستق الأكون دي من المنات الأست الأنا التقل التقران المن الأست المن الأن المن التقرات.
-- Franco: `el 3alam el amreeky mohem gedan le2noh byrmz lel 7okoma el mostakella kma howa mawsoof fe dostor el welaayat el mot7eda.`
-  - ref : العلم الأمريكي مهم للغاية لأنه يرمز إلى الحكومة المستقلة كما هو موضح في دستور الولايات المتحدة.
-  - pred: العلام المريك ميكن يهم المجد النه بين المروا المحد الموا المستح الموات الموات الموات الموات الموالكور الية الموالتوات المست الموالية.
+- Franco: `ana mesh msed2a elly 7asal!`
+  - ref : أنا مش مصدقة اللي حصل!
+  - pred: أنا مش مش دي الحصل الحصل الحصل!
+- Franco: `elly bey3ni enaha mesh bet2asar 3al le2a el-bedniya lel-fard bas 3al tanzim el-le2a el-bedniya lel-nasal.`
+  - ref : مما يعني أنها لا تؤثر على اللياقة البدنية للفرد ولكن على توزيع اللياقة البدنية لنسله.
+  - pred: اللي بيعنين إنه مش بتقر السب العلى اللدي الناسية البي النالمن اللبي الدي المن اللسية البي العدية المن الللالاسية.
+- Franco: `momekn tntsdm lama t3raf, bs ll asf el 7a2e2a en motawaset el amerykan ma3ndhomsh kwalon sa7y bl ma3na el 7a2yqy ll kelma.`
+  - ref : ممكن تنصدم لما تعرف، بس للأسف الحقيقة إن متوسط الأمريكيين ماعندهمش قولون صحي بالمعنى الحقيقي للكلمة.
+  - pred: ممكن تستندم المع المرفة السب السلفس الحقة، والمن المن المن الحقية من المع المن المن الحست المع الية المن المن الحد المكن المن المستاع الية.
+- Franco: `- fekra 7lwa ya rami, ana ma3ak feha.`
+  - ref : - فكرة حلوة يا رامي، أنا معاك فيها.
+  - pred: - في كر والحرية، ما معنا عما في كان.
+- Franco: `fahm en el-7waf el-khasha mesh momken tet2as beda2a,`
+  - ref : فهم ان الحواف الخشنة مش ممكن تتقاس بدقة،
+  - pred: فهم إن الحواف الحكل مش مش مش تمكن بتقد مستقدة،
+- Franco: `wblnsba lmwdoo3 elta2men elsyy elshamel, ana mbsota enhm byhtmou belsa7a, bs ya t2ry hywsel lkol elnas wla bs llnas elghnya?`
+  - ref : وبالنسبة لموضوع التأمين الصحي الشامل، أنا مبسوطة إنهم بيهتموا بالصحة، بس يا ترى هيوصل لكل الناس ولا بس للناس الغنية؟
+  - pred: وبنسبلوم دول على المن المستيني الللي المش المش بيتن اللمسية بيس الللي بيس واللي بيس اللمن الللي بي والمن الست بي المن الستحية الي بي اللسي المن اللي السبي والمن السي البي اللسي المن اللي المنالسي البي الي وال
+- Franco: `- rush limbaugh yetsadda lel-feizya el-kammet (w-el-e7tibas el-7arary)`
+  - ref : - راش ليمبو يتصدى للفيزياء الكمية (والاحتباس الحراري)
+  - pred: - روش ملبي جديد التصلفي المحالية المتحامية التحرات المرية (الحالية (المرية)
+- Franco: `- ابداً متاخدش سلاحف من البرية.`
+  - ref : - ابداً متاخدش سلاحف من البرية.
+  - pred: - بادات دي مش الحدة في من البرية.
+- Franco: `w katla men el2ajsma fe mostawa men eltazanen,`
+  - ref : وكتلة من الأجسام في مستوى من التزامن،
+  - pred: وكتلمان المن السجمة في مستون المن التنظام،
+- Franco: `w tahlil ezay ketafet el kalemat el m7adada betshakel el ma3na aw el noga.`
+  - ref : وتحليل كيفية تشكيل خيارات الكلمات المحددة للمعنى أو النغمة.
+  - pred: وتهلي الزي كتيف التكل المكل المحدة المحدة بتحاجة المن العلى المن المن المن الأكان المن المن الجال.
+- Franco: `dah elly 2alo dr. kosh.`
+  - ref : ده اللي قاله دكتور كوش.
+  - pred: ده اللي القور دي رود. كوشوش.
+- Franco: `- sabah el 5eer ya omi, akhbar el batrool eh elnaharda?`
+  - ref : - صباح الخير يا أمي، أخبار البترول إيه النهاردة؟
+  - pred: - شاب الخير ميروا مكبير البرات الللبور الده؟
+- Franco: `w kman elmshro3 m3mol b6re2a amna gedan, feeh aswar 3lly elganbeen btool elmsar 3shan t2men el2tgar w elrkab.`
+  - ref : وكمان المشروع معمول بطريقة آمنة جداً، فيه أسوار على الجانبين بطول المسار علشان تأمين القطار والركاب.
+  - pred: وكمان الشروع معروم بروق من الجدة من في الجنا المن الجاعة المن التربي المن الجال المع المن التربية المن الترالجات العالم.
+- Franco: `laken beyeb2a wad7 lamma tefham en ma7atat tawleed el kahraba elly beteshteghal bel fo7m wel ta2a el tabi3ia me7taga kemya kbeera men el maia lal tebreez.`
+  - ref : لكن بيبقى واضح لما تفهم إن محطات توليد الكهرباء اللي بتشتغل بالفحم والطاقة الطبيعية محتاجة كمية كبيرة من المياه للتبريد.
+  - pred: لكن بيقى بيقوا محد من المحت في من تحاجة المتال التحاجة المرية بتحال المن اللتحاجة بي المع الملية المن التحالية بية المالت المحالية.
+- Franco: `kan men ben 3edad men el2lawe2 el2akthr 2ahmeyya 2aweyet montesa,`
+  - ref : كان من بين عدد من الطوايف الأقل أهمية طايفة مونتيسا،
+  - pred: كان من بعدين من دي القول القرقت من المية وقتيم والية،

@@ -1,12 +1,12 @@
 {
-  "CER": 0.9854895312291176,
-  "WER": 1.3589469310536877,
+  "CER": 0.9473220278916948,
+  "WER": 1.3073012898149703,
   "exact_match": 0.0,
-  "CER_no_diacritics": 0.9869897456197255,
+  "CER_no_diacritics": 0.9486603682425772,
   "n_examples": 300,
-  "char_edits": 656270,
+  "char_edits": 630853,
   "ref_chars": 665933,
-  "word_edits": 153720,
+  "word_edits": 147878,
   "ref_words": 113117,
   "name": "m2_screen_transformer_ngram",
   "cfg": {
@@ -19,15 +19,15 @@
     "dropout": 0.1
   },
   "segment_level": {
-    "CER": 1.0575769868148386,
-    "WER": 1.427605531953358,
-    "exact_match": 0.0028,
-    "CER_no_diacritics": 1.0592379415343298,
+    "CER": 1.0185464419826353,
+    "WER": 1.395797206839328,
+    "exact_match": 0.0024,
+    "CER_no_diacritics": 1.0202359293765741,
     "n_examples": 5000,
-    "char_edits": 336319,
-    "ref_chars": 318009,
-    "word_edits": 78968,
-    "ref_words": 55315
+    "char_edits": 315453,
+    "ref_chars": 309709,
+    "word_edits": 74858,
+    "ref_words": 53631
   },
   "n_docs": 300,
   "n_segments": 5000,
@@ -36,7 +36,7 @@
   "selection_extra": {
     "name": "m2_screen_transformer_ngram",
     "epoch": 2,
-    "dev_subset_CER": 1.07657519627215,
+    "dev_subset_CER": 1.047136743865987,
     "train_rows": 50000
   }
 }

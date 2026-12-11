@@ -2,145 +2,145 @@
 
 Development split (own split), greedy decoding. Details below are on aligned dev SEGMENTS.
 
-Document level (300 docs): CER=0.2029 (no diacritics 0.2018) WER=0.3889 exact=0.0000
-Segment level (5000 segs): CER=0.1930 (no diacritics 0.1919) WER=0.3898 exact=0.1048
+Document level (300 docs): CER=0.1987 (no diacritics 0.1974) WER=0.3924 exact=0.0000
+Segment level (5000 segs): CER=0.1394 (no diacritics 0.1381) WER=0.3394 exact=0.1066
 
 ## Breakdown (segments)
 
 | subset | n | CER | exact |
 |---|---|---|---|
-| contains digits (as letters or numbers) | 4445 | 0.1921 | 0.0868 |
-| contains a standalone number token | 378 | 0.2101 | 0.0423 |
-| no digits | 555 | 0.2061 | 0.2486 |
-| has word not in word-vocab (count<5) | 4649 | 0.1960 | 0.0828 |
-| all words in vocab | 351 | 0.1154 | 0.3960 |
-| len <= 30 chars | 811 | 0.1714 | 0.2947 |
-| 31-80 | 2070 | 0.1870 | 0.1159 |
-| >80 | 2119 | 0.1974 | 0.0212 |
+| contains digits (as letters or numbers) | 4462 | 0.1374 | 0.0854 |
+| contains a standalone number token | 310 | 0.1639 | 0.0839 |
+| no digits | 538 | 0.1701 | 0.2825 |
+| has word not in word-vocab (count<5) | 4639 | 0.1419 | 0.0869 |
+| all words in vocab | 361 | 0.0831 | 0.3601 |
+| len <= 30 chars | 786 | 0.1553 | 0.3270 |
+| 31-80 | 2140 | 0.1348 | 0.1112 |
+| >80 | 2074 | 0.1407 | 0.0183 |
 
 ## Most frequent character errors (reference -> predicted)
 
-- `ض` -> `د`: 334
-- `ا` -> `ة`: 314
-- `ط` -> `ت`: 311
-- `ص` -> `س`: 305
-- `ا` -> `ي`: 239
-- `ق` -> `ك`: 235
-- `ا` -> `أ`: 215
-- `ا` -> `إ`: 211
-- `س` -> `ص`: 210
-- `ي` -> `ا`: 185
-- `أ` -> `ا`: 170
-- `ت` -> `ط`: 162
-- `ا` -> `م`: 161
-- `ة` -> `ت`: 152
-- `ة` -> `ا`: 151
-- `ل` -> `ن`: 135
-- `ق` -> `ج`: 134
-- `ا` -> `ن`: 133
-- `ا` -> `و`: 133
-- ` ` -> `ا`: 125
-- `ل` -> `ي`: 120
-- `ا` -> `ل`: 117
-- `ي` -> `م`: 116
-- `أ` -> `ق`: 112
-- `م` -> `ا`: 111
+- `ا` -> `ة`: 359
+- `ض` -> `د`: 341
+- `ص` -> `س`: 315
+- `ط` -> `ت`: 315
+- `س` -> `ص`: 304
+- `ق` -> `ك`: 216
+- `ا` -> `أ`: 202
+- `ا` -> `إ`: 175
+- `ة` -> `ت`: 147
+- `ا` -> `ي`: 147
+- `ت` -> `ط`: 144
+- `ق` -> `ج`: 137
+- `غ` -> `ج`: 135
+- `ي` -> `ا`: 133
+- `د` -> `ض`: 131
+- `أ` -> `ا`: 124
+- `ة` -> `ا`: 121
+- `ح` -> `ه`: 119
+- `ذ` -> `ز`: 116
+- `ا` -> `م`: 102
+- `آ` -> `أ`: 98
+- `ه` -> `ح`: 98
+- `أ` -> `ق`: 98
+- `ه` -> `ا`: 96
+- `ا` -> `و`: 87
 
-Most often missed (deleted): `ا`:3565, ` `:2104, `ي`:1916, `ل`:1424, `و`:954, `م`:805, `ت`:782, `ن`:779, `ة`:757, `ر`:597, `ب`:569, `ع`:538
-Most often spurious (inserted): `ا`:2511, ` `:1052, `ل`:1043, `ي`:947, `م`:792, `و`:748, `ن`:540, `ت`:466, `ع`:407, `ب`:380, `ة`:353, `ر`:288
+Most often missed (deleted): `ا`:3267, `ي`:1425, ` `:1172, `ل`:887, `و`:687, `ت`:533, `م`:455, `ة`:444, `ن`:420, `ه`:402, `ع`:334, `ب`:331
+Most often spurious (inserted): `ا`:2179, ` `:971, `ي`:909, `ل`:786, `و`:669, `م`:511, `ت`:416, `ن`:354, `ب`:319, `ع`:277, `ر`:250, `ة`:244
 
 ## Worst segments (highest per-segment CER; may include misalignments)
 
-- Franco: `w fe el-nehya el-khaleya el-mansoga bet5ale2 sajada fareda men nafsa.`
-  - ref : 7، 257 - 267
-  - pred: وفي النهية الخلية المنسوجة بتخلق سجدة فريدة من نفسه.
-- Franco: `elkatb: linda ross tel: 1300 133 100`
-  - ref : تليفون: ١٣٠٠ ١٣٣ ١٠٠
-  - pred: الكاتب: ليندا روس تل: 1300 133 1000 1000 1000 1000 1000 1000 1000 1
-- Franco: `el-doktora sahra long bet2ol en el-sayedat kaman me7tage`
-  - ref : الموضوع عبارة عن خطوات صغيرة."
-  - pred: الدكتورة سهرة لونج بتقول إن السيدات كمان محتاجية المعادة المناسية المعروضية المناسية المعروضية المن
-- Franco: `momken yeta7mal 3ajeena a2al men mobaradat amd beta3et "3ala2 el-kelbes w laf el-rafe3a" aw mobaradat intel beta3et "el-daboos el-arba3a el-daaf3".`
-  - ref : مبرد AMD بيلمس تقريباً ثلثين مفرش الحرارة.
-  - pred: ممكن يتحمل عجينة أقل من مبردات أمد بتاعة "علاق الكلبس ولف الرافعة" أو مبردات إنتلا بتاعة "الدبوس الأربعة الضافع".
-- Franco: `ma3 en lesa bader enna n7add etjahat fe columbia elbritania, o'gorman rakez 3ala wogood ertebat ben elmatar we el7`
-  - ref : ديدان الحلق ممكن يكون ليها دور في تسهيل العدوى عن طريق تدمير جذور الكرمات.
-  - pred: مع إن لسه بدر إننا نحدد اتجاهات في كولومبيا البريطانية، أوجورمان ركز على وجود ارتباط بين المطار والحياة المعروضة المعروضة المعروضة المعروضة المعروضة المعروضة المعروضة المعروضة المعروضة المعروضة 
-- Franco: `3amlet burger men dod el da7'en w delwa2ty motawfer fe aktar men 1000 supermarket fe beljeeka w holanda w almanya.`
-  - ref : اتعرض في 2013، كان بتمن 330,000 دولار.
-  - pred: عملت بورجر من دود الضاحين ودلوقتي متوفر في أكتر من 1000 سوبرماركت في بالجيكة وهولندا وألمانيا.
-- Franco: `- abyad w beej`
-  - ref : - أبيض وبيج
-  - pred: - أبيض وبيجج الموارية الموارية ا
-- Franco: `e7na bn2dm aktar mn mrd n2afda 3la batagwnya - khbra2 alsfr bta3tna h2dm lk bab t2dr mnk 3'ysh t2gryba alakl wal2ghany walt2alyd bta3t abna2 3mwmnta fe waldfa,`
-  - ref : لو لسه ماسمعتش كفاية عشان تتواصل معانا وتبدأ في تخطيط رحلتك الحلم،
-  - pred: إحنا بنقدم أكتر من مرض نقافة على بتجونية - خبراء السفر بتاعتنا هقدم لك باب تقدر منك عيش تغريبة الأكل والأغني والتأليد بتاعت أبناء عمومنتا في والدفة،
-- Franco: `kol an6'6a makhtoot laho eno yekhaad men 10 le 15 da2e2a.`
-  - ref : كل نشاط مخطط له إنه ياخد من 10 لـ 15 دقيقة.
-  - pred: كل أنططة مختوط له إنه يخد من 10 للمستوي المناطق المن المن المن المن المن المن المن المن المن المن المن
-- Franco: `3aglenaha be-darb el-baset we el-maqam b-2: 1/2.`
-  - ref : عقلنها بضرب البسط والمقام بـ 2: 1/2.
-  - pred: عجلناها بدرب البسيط والمقام بالأناس التوريقية المعدومة المناسية المناسية المناسية المن
-- Franco: `mfeesh aman le ay 7ad, hatta rayyes dawla.`
-  - ref : مفيش أمان لأي حد، حتى رئيس دولة.
-  - pred: مفيش أمان لأي حد، هتطور التالي المعدومة المتارية التالية التالية التالية التا
-- Franco: `fa mmkn y7sl en feel kbeer ynam shyia fe el dhor fe mkan bra.`
-  - ref : فممكن يحصل إن فيل كبير ينام شوية في الضهر في مكان بره.
-  - pred: فالمناقي المن المعلوم المن المعظم المناطق المعلومية المناسية المناسية المناسية المناسية المناسية المناسية الم
-- Franco: `elpolypat wel7'alaab 3ndhom 3laqa takafeya: el7'alaab btzwd elpolypat beltaqa, welpolypat btzwd el7'alaab bmwtn w thany 2oksyd elkarbwn.`
-  - ref : الزوكزانثيلا كمان بتدي الشعاب المرجانية ألوانها الزاهية.
-  - pred: البوليبات والحلاب عندهم علاقة تكافية: الحلاب بتزود البوليبات بتزود البوليبات بتزود الحلاب بموتن وثاني أكسيد الكربون.
-- Franco: `* 3'azam mnkhafad gedan - elmawtor by2'f`
-  - ref : * عزم منخفض جدًا - الموتور بيقف
-  - pred: ن عظم منخفض جداً - الموتور بيقفف الموتور بيقفل المناطق المعروضية المعروضة ا
-- Franco: `marmalet el5odar el7elw momken yet2akel lw7odo aw yetesta5dem keda7an 3ashan trady ragbetak fel 7elw (3ala kika arz aw share7a 3ayesh makhmar belb5ar).`
-  - ref : مربى الخضار الحلو ممكن يُؤكل لوحده أو يُستخدم كدهان عشان يرضي رغبتك في الحلو (على كيكة أرز أو شريحة عيش مخمر بالبخار).
-  - pred: مرملة الخدر الحلو ممكن يتأكل لوحده أو يتستخدم كده المحدود المن المعلوم المعلوم المعلوم المعلوم المعلوم المعلوم المعلومية المعروضة المناسية المعروضة المناسية المعروضة المناسية المعروضة المناسية المعروضة المناسية المعروضة المناسية المعروضة المناسية المعرو
+- Franco: `- الحصول على فيتامين د الكافي - بنحصل على فيتامين د من الشمس، فمهم إن الطفل يتعرض للشمس لمدة من 5 ل 10 دقايق كل يوم في الأشهر الدافية (تجنب وقت الذروة)،`
+  - ref : اتكلم مع الدكتور أو أخصائي تغذية لو محتاج نصيحة عن طرق زيادة الكالسيوم في نظام الطفل الغذائي
+  - pred: - الحصول على فيتامين د الكافي - بنحصل على فيتامين د من الشمس، فمهم إن الشمس، فمهم إن الطفل يتعرض للشمس لمدة من 5 ل 10 دقايق كل يوم في الأشهر الدافية (تجنب المناعد المن المعلمة المن المعلمة المن المعلمة المن المعلمة المن المعلمة المن المعلمة المن المعلمة
+- Franco: `saf7a 1 men 1`
+  - ref : صفحة ١ من ١
+  - pred: صفحة 1 من 1 1 1 1 1 1 1 1 1 1 
+- Franco: `kol fe nafs el wa2t 7awaly el dohr`
+  - ref : اشرب ماء كتير
+  - pred: كل في نفس الوقت حوالي الدهر
+- Franco: `ltesh7'ees elzahry: vdrl, prp & tpha`
+  - ref : لتشخيص الزهري: VDRL, PRP & TPHA
+  - pred: لتشهيس الزهري: فدرل، برب إذا تف اله تابيتها المناعدة المناعية المنا
+- Franco: `44 bc: marcus tullius cicero;`
+  - ref : ٤٤ قبل الميلاد:
+  - pred: 44 بيس: ماركوس توليوس سيكيرو؛
+- Franco: `- tahdeed el-moshtabeh feehom fe gameya ma`
+  - ref : - تحديد المشتبه بهم في جريمة ما
+  - pred: - تحديد المشتبه فيهم في جامية ما ما المشتبح في المناكن المعروعة المناكن المعرو
+- Franco: `badal men keda, bey5'alee gdb el-qeyam de motawafra lel-`
+  - ref : اللاحق في التعبيرات كقيم للمتغيرات المناسبة $__.
+  - pred: بدل من كده، بيخلي جدب القيام دي متوفرة للالتيام دي متوفرة للمن المن المن المن المن المن المن المن ا
+- Franco: `fa mesh zay ennak law 3andak nisf el fotonaat lekol photosite,`
+  - ref : فمش زي إنك لو عندك نصف الفوتونات لكل فوتوسايت،
+  - pred: فهم زي إنك لو عندك نصف الفوتنات لكل في الفوتنات لكل في المناك المعروعة المن المعروض المعروعة المن المعروض الم
+- Franco: `elsharika di "metek" di sharika mqawlat kbyra, wby2olw enha kant shghala kways fe elsd mn zaman, wdah elly 5lany mst3rba aktar.`
+  - ref : يعني إزاي فجأة كده يطلعوا يقولوا إن في مشاكل في التصميم؟
+  - pred: الشركة دي "متك" دي شركة مقاولات كبيرة، وبيقولوا إنها كانت شغالة كويس في السد من زمان، وده اللي خلاني مستعربة أكتر.
+- Franco: `tasreef el-afe3al (1) w`
+  - ref : تصريف الأفعال (1) و
+  - pred: تصريف الأفعال (1) وو وو وو وو وو وو وو وو وو و
+- Franco: `bwaseta: kasaanadra yarabro`
+  - ref : بواسطة: كاساندرا ياربرو
+  - pred: بواسطة: كساندرا ياربروا ياربروا ياربروا ياربروا ياربر
+- Franco: `shouf el-taghyyarat fe nafsak w 7'aleek fahmak a3la.`
+  - ref : العمل الشاق مهم أيضاً.
+  - pred: شوف التغييرات في نفسك وحليك فهمك أعلى.
+- Franco: `benzwaat el soda momken yesabab adar 3ala shakl tafa3olat 7asaseya, welte7ab el geld, w ta2seerat ganebya saghyra tanya.`
+  - ref : في أي حال، لازم نلتزم بالجرعات المعتمدة اللي هي آمنة.
+  - pred: بنزوات الصودة ممكن يسبب أدر على شكل تفاعلات حساسية، والتحب الجلد، وتأثيرات جنبية صغيرة تانية.
+- Franco: `- el-taqyeem el-kuly - 7.5/10`
+  - ref : - التقييم الكلي - 7.5/10
+  - pred: - التقييم الكلي - 7.5/105/105/105/105/105/105/105/105/10
+- Franco: `(wakala 7maya el be2a) (pdf — 126.14 kb)`
+  - ref : كيماويات في مياه الأمطار
+  - pred: (وكالة حماية البيئة) (PDF 6 126.14 كب)
 
 ## Random incorrect segments
 
-- Franco: `la ygooz nashr el mo7tawa da aw betho aw e3a'da ketabto aw tawzee3o.`
-  - ref : لا يجوز نشر هذا المحتوى او بثه او اعاده كتابته او توزيعه.
-  - pred: لا يجوز نشر المحتوى ده أو بتهو أو إعادة كتابته أو توزيعه.
-- Franco: `el ta72ee2 fe el enteqal kashaf en ba3d el atfal el soghar mesh most3edeen lel enteqal men el mar7ala el ebteda2eya lel mar7ala el e3dadiya.`
-  - ref : التحقيق في الانتقال كشف ان بعض الاطفال الصغار مش مستعدين للانتقال من المرحلة الابتدائية للمرحلة الاعدادية.
-  - pred: التحقيق في الانتقال كشف إن بعض الأطفال الصغر مش مستعدين للانتقال من المرحلة الابتدائية للمرحلة الإعدادية.
-- Franco: `wmayah b7r 3ameqa ghanyah belmoghzyat betste7'lem felmontazaat el3elaj belmayah elb7'aryah elmahlyah.`
-  - ref : ومياه بحر عميقة غنية بالمغذيات بتستخدم في منتجعات العلاج بالمياه البحرية المحلية.
-  - pred: ومياه بحر عميقة غنية بالمغزيات بتستحلم في المنتزات العلاج بالمياه البحرية المحلية.
-- Franco: `zy kol el zw7af,`
-  - ref : زي كل الزواحف،
-  - pred: زي كل الزوحاف،
-- Franco: `w dah 7aga asaseya 3ashan ne2dar nwageh el-awba2a w el-azmat el-se7ya.`
-  - ref : وده حاجة أساسية عشان نقدر نواجه الأوبئة والأزمات الصحية.
-  - pred: وده حاجة أساسية عشان نقدر نواجه الأوباء والأزمات الصحية.
-- Franco: `ايه كان مساهمتهم في كتاب المورمون؟`
-  - ref : ايه كان مساهمتهم فى كتاب المورمون؟
-  - pred: ايه كان مساهمتهم في كتاب المورمون؟
-- Franco: `zy ma law kona m7tageen ay dalaal aktar en el 3elm w el fada 7aga gamda gedan,`
-  - ref : زي ما لو كنا محتاجين أي دليل أكتر إن العلم والفضا حاجة جامدة جداً،
-  - pred: زي ما لو كنا محتاجين أي دلال أكتر إن العلم والفضاء حاجة جمدة جداً،
-- Franco: `efterad el-eftradat deh 7atta law fe elwa2e3 wa7ed men el-atraf akter mawd3eya men el-tany.`
-  - ref : افترض الافتراضات دي حتى لو في الواقع واحد من الأطراف أكتر موضوعية من التاني.
-  - pred: افتراض الافتراضات دي حتى لو في الواقع واحد من الأطراف أكتر موضعية من التاني.
-- Franco: `elklab elberya 3aysha fe elghabat bshkl asasy, 3ada ganb masader elmyah, bs momken kman testghl mnte2at mftou7a (syrado) 3eed 3n elby2at elmayya.`
-  - ref : الكلاب البرية عايشة في الغابات بشكل أساسي، عادةً جنب مصادر المية، بس ممكن كمان تستغل مناطق مفتوحة (سيرادو) بعيد عن البيئات المائية.
-  - pred: الكلاب البرية عايشة في الغابات بشكل أساسي، عادة جنب مصادر المياه، بس ممكن كمان تستغل منطقات مفتوحة (سيرادو) عيد عن البيئات المائية.
-- Franco: `w el samah le estekhdam el makhaderat el ghier qanonia,`
-  - ref : والسماح باستخدام المخدرات غير القانونية،
-  - pred: والسماح لاستخدام المخدرات الغير قانونيا،
-- Franco: `aktar t2meenat albyot btghty tklft alesla7 aw alastbdal la ay awla7 shmsya btrkba,`
-  - ref : معظم تأمينات البيوت بتغطي تكلفة الإصلاح أو الاستبدال لأي ألواح شمسية بتركبها،
-  - pred: أكتر تأمينات البيوت بتغطي تكلفت الإصلاح أو الاستبدال لا أي أولاح شمسية بتركبة،
-- Franco: `far2 savage men el ba7thin bada derasat 2asar ma ba3d sandy fe rabe3 2013`
-  - ref : فريق سافاج من الباحثين بدأ دراسة آثار ما بعد ساندي في ربيع 2013.
-  - pred: فرق سافاج من البحثين بدأ دراسات قصر ما بعد سندي في رابع 2013
-- Franco: `- asl ya sayedi, fi mo5tara kbera hnak ma3 2a2aleeya el-oyghor, w bey2olou en fi shoghul gasry bey7sal hnak.`
-  - ref : - أصل يا سيدي، في مشكلة كبيرة هناك مع أقلية الأويغور، وبيقولوا إن في شغل قسري بيحصل هناك.
-  - pred: - أصل يا سيدي، في مخترى كبيرة هناك مع قالية الأيغور، وبيقولوا إن في شغل جسري بيحصل هناك.
-- Franco: `qarerna ennena no2af elmes7 elmostamir lilsama'a kolha, w badalan men keda, nogoh elmarkeba elfadaya 3ashan tertkez 3ala elmagra di lemodda kam yom.`
-  - ref : قررنا إننا نوقف المسح المستمر للسماء كلها، وبدلاً من كدة، نوجه المركبة الفضائية عشان تركز على المجرة دي لمدة كام يوم.
-  - pred: قاررنا إننا نقاف المستمر للسماء كلها، وبدلاً من كده، وبدلان من كده، نجوه المركبة الفضاية عشان ترتكز على المجرة دي لمدة كام يوم.
-- Franco: `mudeer edaret else7a el3amma fe san francisco,`
-  - ref : مدير إدارة الصحة العامة في سان فرانسيسكو،
-  - pred: مدير إدارة الصحة العامة في سن فرانسيسكو،
+- Franco: `bwaseta: kasaanadra yarabro`
+  - ref : بواسطة: كاساندرا ياربرو
+  - pred: بواسطة: كساندرا ياربروا ياربروا ياربروا ياربروا ياربر
+- Franco: `hadh el ramz el watany byfakar el nas, msh bas fe walaaya ok, laken fe kol el welaayat el mot7eda 3n el jwaneb el mohemma el mokhtalafa le e3lan el esteklal.`
+  - ref : هذا الرمز الوطني يذكر الناس، ليس فقط في ولاية أوكي، ولكن في جميع أنحاء الولايات المتحدة حول الجوانب المهمة المختلفة لإعلان الاستقلال.
+  - pred: هذا الرمز الوطني بيفكر الناس، مش بس في ولاية أوك، لكن في كل الولايات المتحدة عن الجوانب المهمة المختلفة لإعلان الاستكلال.
+- Franco: `bema en welaayat missouri bt3tbr elhayawanat de mn elhayawanat elbrya w bt5do' lelwaze2.`
+  - ref : بينما تعتبر ولاية ميزوري هذه الحيوانات من الحيوانات البرية وتخضع للوائح.
+  - pred: بما إن ولايات ميسوري بتعتبر الهيوانات دي من الهيوانات البرية وبتخدوا للوزيق.
+- Franco: `"elta7yez w eltameyeez 3la asas elno3" bettaba2 3la elmmarasat w elsyasat de,`
+  - ref : "التحيز والتمييز على أساس النوع" بيتطبق على الممارسات والسياسات دي،
+  - pred: "التحيز والتمييز على أساس النوع" بتتابق على الممارسات والسياسات دي،
+- Franco: `ba3d men el3olama dol e7'tar7o nazaryet byefte5em wila2 twam lelmas7eya elproto-orthodokseya w elyahoodeya el7akhamyia bdlan men infesal el2wla 3an el25yra.`
+  - ref : بعض من العلماء دول اقترحوا نموذج بيفترض ولادة توأم للمسيحية البروتو-أرثوذكسية و اليهودية الحاخامية بدلًا من انفصال الأولى عن الأخيرة.
+  - pred: بعد من العلماء دول الاحترار نظرية بيفتخم ويلاق توام للمساحية البروتودوكسية واليهودية الحخمية بدلاً من انفصال القولة عن الأخيرة.
+- Franco: `tawse3 elmnate2 elmahmeia lw7doh mesh hayw2af en5fod eltanawo3 elbiyoloje, lw mknsh meshoob be'ejra2at testahdef elmanazer eltabee3ia elmodara kaman.`
+  - ref : توسيع المناطق المحمية لوحده مش هيوقف انخفاض التنوع البيولوجي، لو مكنش مصحوب بإجراءات تستهدف المناظر الطبيعية المُدارة كمان.
+  - pred: توسيع المناطق المحمية لوحده مش هيوقف انخفوض انخفوض التنوع البيولوجي، لو مكنش مشوب بإجراءات تستهدف المنازر الطبيعية المدرة كمان.
+- Franco: `b3d kda fe sana 2009, valentin et3raf 3la mikkel legarth mn eldnmark, w et2ablaw fe mz3a ll7aya elbrya 3shan ysa3do fe t2wya el3la2a byn elnas w el7yawanat.`
+  - ref : بعد كده في سنة 2009، فالنتين اتعرف على ميكل ليجارث من الدنمارك، واتقابلوا في مزرعة للحياة البرية عشان يساعدوا في تقوية العلاقة بين الناس والحيوانات.
+  - pred: بعد كده في سنة 2009، فالينتين اتعرف على ميكل لجارث من الدنمارك، واتقبلوا في مزعة للحياة البرية عشان يساعدوا في تقوية العلاقة بين الناس والحيوانات.
+- Franco: `sears, mn boston, el 3asameet elmot7eda.`
+  - ref : كارلو في كريمونا، عام 17 -
+  - pred: سيارس، من بوسطن، العصمية المتحدة.
+- Franco: `ketir mn trkybat el-alwa7 el-shamsia btshtegl 3n try2 ersal el-ta2a lshbkt el-kareba,`
+  - ref : كتير من تركيبات الألواح الشمسية بتشتغل عن طريق إرسال الطاقة لشبكة الكهرباء،
+  - pred: كتير من تركيبات الألواح الشمسية بتشتغل عن طريق إرصال الطاقة لشبكة الكربة،
+- Franco: `ana kmoslema, mo2mena en elzakah de goz2 men nezam eltakafel el-ejtem3y fe eleslam, w elly rabena sob7anah w ta3ala 3tebraho 7a2 asasy men 7o2ooq elensan.`
+  - ref : أنا كمسلمة، مؤمنة إن الزكاة دي جزء من نظام التكافل الاجتماعي في الإسلام، واللي ربنا سبحانه وتعالى اعتبره حق أساسي من حقوق الإنسان.
+  - pred: أنا كمسلمة، مؤمنة إن الذكاه دي جزء من نظام التكافل الاجتماعي في الإسلام، واللي ربنا سبحانه وتعالة عتبره حق أساسي من حقوق الإنسان.
+- Franco: `ba3'd ma b2a 3'andna ma3'rifa asasy'a 3n ezzay abraaj el etesalat betsht'3'l,`
+  - ref : بعد ما بقى عندنا معرفة أساسية عن ازاي أبراج الاتصالات بتشتغل،
+  - pred: بعد ما بقى عندنا معرفة أساسية عن إزاي أبراج الاتصالات بتشتغل،
+- Franco: `kman he5lsfo el 3anasr el mokhtlfa elly he3t3ad tadoora w he3mlo posters w y7otto fe el madrsa 3shan yshga3o 3la e3ada el tadoor.`
+  - ref : كمان هيصنفوا العناصر المختلفة اللي هيتعاد تدويرها وهيعملوا بوسترات ويحطوها في المدرسة عشان يشجعوا على إعادة التدوير.
+  - pred: كمان هيخلصوا العناصر المختلفة اللي هعتعد تدورة وهعملوا بوسترس ويحطوا في المدرسة عشان يشجعوا على إعادة التدور.
+- Franco: `ya3ny pyramids kaman 3ando forsa kwayesa, bas mazembe mesh sahel abadan.`
+  - ref : يعني بيراميدز كمان عنده فرصة كويسة، بس مازيمبي مش سهل أبداً.
+  - pred: يعني بيراميدس كمان عنده فرصة كويسة، بس مزيمب مش سهل أبداً.
+- Franco: `el-shay2 el-wa7id el-byehim el-7okouma fi ma yeta3aleq bel-rayaaya el-se7'ya howa el-taklifa el-muta7'arifa 3al-dawla, bey2oul marbourger bond.`
+  - ref : الشيء الوحيد اللي بيهم الحكومة فيما يتعلق بالرعاية الصحية هو التكلفة المتزايدة على الدولة، بيقول ماربورجر بوند.
+  - pred: الشائق الواحد البيهيم الحكومة في ما يتعلق بالرايا الصحية هو التكلفة المتحرفة على دولة، بيقول مربورجر بوند.
+- Franco: `w fham tare2a 3amal elmadakhen mofeed fe elta'geel elyoumi l elgihaz.`
+  - ref : وفهم طريقة عمل المداخن مفيد في التشغيل اليومي للجهاز.
+  - pred: وفهم طريقة عمل المداخن مفيد في التجيل اليومي للجهاز.

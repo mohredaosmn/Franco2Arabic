@@ -1,12 +1,12 @@
 {
-  "CER": 0.9530102878217478,
-  "WER": 1.383302244578622,
+  "CER": 0.8694207975877453,
+  "WER": 1.2718777902525704,
   "exact_match": 0.0,
-  "CER_no_diacritics": 0.9544054100021222,
+  "CER_no_diacritics": 0.8705642242086457,
   "n_examples": 300,
-  "char_edits": 634641,
+  "char_edits": 578976,
   "ref_chars": 665933,
-  "word_edits": 156475,
+  "word_edits": 143871,
   "ref_words": 113117,
   "name": "m2_screen_transformer_charword",
   "cfg": {
@@ -19,15 +19,15 @@
     "dropout": 0.1
   },
   "segment_level": {
-    "CER": 0.9984434402799921,
-    "WER": 1.42482147699539,
+    "CER": 0.9123273782809024,
+    "WER": 1.3305550894072458,
     "exact_match": 0.0012,
-    "CER_no_diacritics": 1.0000126085120065,
+    "CER_no_diacritics": 0.9137536985361242,
     "n_examples": 5000,
-    "char_edits": 317514,
-    "ref_chars": 318009,
-    "word_edits": 78814,
-    "ref_words": 55315
+    "char_edits": 282556,
+    "ref_chars": 309709,
+    "word_edits": 71359,
+    "ref_words": 53631
   },
   "n_docs": 300,
   "n_segments": 5000,
@@ -36,7 +36,7 @@
   "selection_extra": {
     "name": "m2_screen_transformer_charword",
     "epoch": 2,
-    "dev_subset_CER": 1.0084690243979755,
+    "dev_subset_CER": 0.9205750166655915,
     "train_rows": 50000
   }
 }
