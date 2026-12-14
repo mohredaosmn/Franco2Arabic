@@ -2,3 +2,5 @@ data/dataset.csv
 data/processed/
 checkpoints/*.pt
 __pycache__/
+advice.md
+NLP-Project-F26.pdf

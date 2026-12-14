@@ -8,9 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # >>> Override without editing code:  export DATASET_PATH=/path/to/dataset.csv
 RAW_DATASET = Path(os.environ.get("DATASET_PATH", ROOT / "data" / "dataset.csv"))
 
-PROCESSED_DIR = ROOT / "data" / "processed"
-CKPT_DIR = ROOT / "checkpoints"
-RESULTS_DIR = ROOT / "results"
+# Override with env vars on Kaggle, e.g. PROCESSED_DIR=/kaggle/input/<prep-notebook>/processed
+PROCESSED_DIR = Path(os.environ.get("PROCESSED_DIR", ROOT / "data" / "processed"))
+CKPT_DIR = Path(os.environ.get("CKPT_DIR", ROOT / "checkpoints"))
+RESULTS_DIR = Path(os.environ.get("RESULTS_DIR", ROOT / "results"))
 
 SEED = 42
 DEV_FRACTION = 0.02          # share of unique Franco strings held out as dev

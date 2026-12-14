@@ -117,9 +117,12 @@ class LSTMSeq2Seq(nn.Module):
 
 class TransformerSeq2Seq(nn.Module):
     def __init__(self, feat, tgt_V, d_model=256, heads=4, enc_layers=3, dec_layers=3,
-                 ff=1024, dropout=0.1, max_pos=512):
+                 ff=1024, dropout=0.1, max_pos=512, emb_scale=True):
         super().__init__()
-        self.feat, self.scale = feat, d_model ** 0.5
+        # emb_scale=True multiplies token embeddings by sqrt(d_model) (~16-20x) while the learned
+        # position embeddings stay ~N(0,1): position information is drowned out. Kept only so old
+        # checkpoints load unchanged; new runs use emb_scale=False.
+        self.feat, self.scale = feat, (d_model ** 0.5 if emb_scale else 1.0)
         self.in_proj = nn.Linear(feat.out_dim, d_model)
         self.pos = nn.Embedding(max_pos, d_model)
         self.temb = nn.Embedding(tgt_V, d_model, padding_idx=PAD)
@@ -170,5 +173,7 @@ def build_model(cfg, src_V, tgt_V, word_V):
                            dropout=cfg.get("dropout", 0.2))
     if cfg["model"] == "transformer":
         return TransformerSeq2Seq(feat, tgt_V, d_model=cfg.get("d_model", 256),
-                                  dropout=cfg.get("dropout", 0.1))
+                                  heads=cfg.get("heads", 4), enc_layers=cfg.get("enc_layers", 3),
+                                  dec_layers=cfg.get("dec_layers", 3), ff=cfg.get("ff", 1024),
+                                  dropout=cfg.get("dropout", 0.1), emb_scale=cfg.get("emb_scale", True))
     raise ValueError(cfg["model"])

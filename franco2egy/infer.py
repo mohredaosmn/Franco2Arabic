@@ -6,6 +6,7 @@ import torch
 from . import config
 from .data import norm_franco
 from .models import build_model
+from .postprocess import to_test_format
 from .segment import plan
 from .torch_data import pad_seqs
 from .vocab import Vocab, char_word_ids
@@ -39,7 +40,9 @@ def load_bundle(path, device=None):
 
 
 @torch.no_grad()
-def transliterate(bundle, texts, batch_size=128, max_chars=config.MAX_TRAIN_SRC_CHARS):
+def transliterate(bundle, texts, batch_size=128, max_chars=config.MAX_TRAIN_SRC_CHARS, test_format=True):
+    """test_format: put the output in the hidden-test format (Arabic digits/punctuation, no Latin, no emoji);
+    see postprocess.py."""
     model, sv, tv, wv, dev = bundle["model"], bundle["sv"], bundle["tv"], bundle["wv"], bundle["device"]
     model.eval()
     plans = [plan(t, max_chars) for t in texts]
@@ -60,8 +63,8 @@ def transliterate(bundle, texts, batch_size=128, max_chars=config.MAX_TRAIN_SRC_
         words = pad_seqs([char_word_ids(c, wv) for c in batch]).to(dev)
         lens = torch.tensor([len(c) for c in batch])
         for j, out in zip(ids, model.greedy_decode(src, lens, words)):
-            decoded[j] = tv.decode(out)
+            decoded[j] = to_test_format(tv.decode(out)) if test_format else tv.decode(out)
     outs = [[t if k == "s" else "" for k, t in items] for items in plans]
     for (di, ii), d in zip(slots, decoded):
         outs[di][ii] = d
-    return ["".join(o) for o in outs]
+    return ["".join(o).strip() for o in outs]          # references never start/end with whitespace

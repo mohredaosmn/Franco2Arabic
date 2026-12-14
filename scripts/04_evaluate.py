@@ -105,5 +105,5 @@ for title, d in [("Worst segments (highest per-segment CER; may include misalign
         md += [f"- Franco: `{r['src']}`", f"  - ref : {r['tgt']}", f"  - pred: {r['pred']}"]
     md.append("")
 (config.RESULTS_DIR / f"{name}_error_analysis.md").write_text("\n".join(md), encoding="utf-8")
-print(json.dumps({k: m[k] for k in ["name", "CER", "CER_no_diacritics", "WER", "exact_match", "n_docs"]}, indent=2))
+print(json.dumps({k: m[k] for k in ["name", "CER", "CER_test_format", "CER_no_diacritics", "WER", "exact_match", "n_docs"]}, indent=2))
 print("segment level:", {k: round(m_seg[k], 4) for k in ["CER", "WER", "exact_match"]})

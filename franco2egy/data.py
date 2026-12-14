@@ -10,11 +10,14 @@ from . import config
 
 REQUIRED_COLS = ["ID", "Franco", "Egyptian"]
 _WS = re.compile(r"\s+")
+# In Arabizi the apostrophe is part of a letter (3' = غ, 7' = خ, 2' = ق, 6' = ظ). The data writes it both as
+# ' (7.2M) and as the typographic ’ (122k, mostly right after a digit, e.g. tet7’allas) -> one symbol.
+_APOS = str.maketrans({"\u2019": "'", "`": "'", "\u00b4": "'"})
 
 
 def norm_franco(s) -> str:
-    """NFKC, lower-case, collapse whitespace. Digits (2,3,5,7,...) and punctuation are KEPT."""
-    return _WS.sub(" ", unicodedata.normalize("NFKC", str(s)).lower()).strip()
+    """NFKC, lower-case, unify apostrophes, collapse whitespace. Digits (2,3,5,7,...) and punctuation are KEPT."""
+    return _WS.sub(" ", unicodedata.normalize("NFKC", str(s).translate(_APOS)).lower()).strip()
 
 
 def norm_arabic(s) -> str:
