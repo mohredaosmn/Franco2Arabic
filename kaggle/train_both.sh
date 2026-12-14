@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Kaggle (GPU T4 x2): train two models in parallel, one per GPU, then evaluate both on the dev split.
 #   GPU 0: LSTM char+word, warm-started from checkpoints/best_model.pt (the previous final model)
-#   GPU 1: character Transformer encoder-decoder from scratch (fixed embedding scaling)
+#   GPU 1: character Transformer encoder-decoder from scratch (fixed embedding scaling). Sized for a T4:
+#          d=384/6+4 layers ran 0.56 s/step and ~30 s per decoded batch (test decoding would take hours);
+#          d=256 with a deep encoder and shallow decoder is ~3x cheaper to train and to decode.
 #   Both: loss truncation 10% (noisy pairs: MSA references, extra sentences; see results/eda_full.md)
 # Usage (from the repo root):
 #   PROCESSED_DIR=/kaggle/input/<prep-notebook>/processed bash kaggle/train_both.sh 10      # full run, 10 h
@@ -22,7 +24,7 @@ CUDA_VISIBLE_DEVICES=0 python scripts/03_train.py --name lstm_full --init_ckpt c
 P0=$!
 
 CUDA_VISIBLE_DEVICES=1 python scripts/03_train.py --name transformer_full --model transformer --features embed \
-  --d_model 384 --heads 6 --enc_layers 6 --dec_layers 4 --ff 1536 --dropout 0.1 \
+  --d_model 256 --heads 4 --enc_layers 6 --dec_layers 3 --ff 1024 --dropout 0.1 \
   --batch_size 256 --lr 5e-4 --warmup 4000 --label_smoothing 0.1 --epochs 20 --loss_trunc 0.1 --loss_trunc_after 4000 \
   --eval_every "$EVAL_EVERY" --dev_eval_rows "$DEV_ROWS" --max_hours "$HOURS" --amp \
   > "$RESULTS_DIR/transformer_full.log" 2>&1 &
