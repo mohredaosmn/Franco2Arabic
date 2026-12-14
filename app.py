@@ -12,13 +12,14 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--ckpt", default=str(config.CKPT_DIR / "best_model.pt"))
 ap.add_argument("--cli", default=None, help="transliterate this sentence and exit")
 ap.add_argument("--share", action="store_true")
+ap.add_argument("--beam", type=int, default=4, help="beam size (1 = greedy)")
 a = ap.parse_args()
 if not Path(a.ckpt).exists():
     raise SystemExit(f"checkpoint not found: {a.ckpt} (train + run scripts/05_compare_and_select.py first)")
 bundle = load_bundle(a.ckpt)
 
 def convert(text):
-    return transliterate(bundle, [text])[0] if text and text.strip() else ""
+    return transliterate(bundle, [text], beam=a.beam)[0] if text and text.strip() else ""
 
 if a.cli is not None:
     print(convert(a.cli))

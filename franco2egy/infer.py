@@ -40,9 +40,10 @@ def load_bundle(path, device=None):
 
 
 @torch.no_grad()
-def transliterate(bundle, texts, batch_size=128, max_chars=config.MAX_TRAIN_SRC_CHARS, test_format=True):
+def transliterate(bundle, texts, batch_size=128, max_chars=config.MAX_TRAIN_SRC_CHARS, test_format=True,
+                  beam=1, alpha=0.6):
     """test_format: put the output in the hidden-test format (Arabic digits/punctuation, no Latin, no emoji);
-    see postprocess.py."""
+    see postprocess.py. beam > 1: beam search (models with beam_decode), else greedy."""
     model, sv, tv, wv, dev = bundle["model"], bundle["sv"], bundle["tv"], bundle["wv"], bundle["device"]
     model.eval()
     plans = [plan(t, max_chars) for t in texts]
@@ -62,7 +63,11 @@ def transliterate(bundle, texts, batch_size=128, max_chars=config.MAX_TRAIN_SRC_
         src = pad_seqs([sv.encode(c) for c in batch]).to(dev)
         words = pad_seqs([char_word_ids(c, wv) for c in batch]).to(dev)
         lens = torch.tensor([len(c) for c in batch])
-        for j, out in zip(ids, model.greedy_decode(src, lens, words)):
+        if beam > 1 and hasattr(model, "beam_decode"):
+            outs_b = model.beam_decode(src, lens, words, beam=beam, alpha=alpha)
+        else:
+            outs_b = model.greedy_decode(src, lens, words)
+        for j, out in zip(ids, outs_b):
             decoded[j] = to_test_format(tv.decode(out)) if test_format else tv.decode(out)
     outs = [[t if k == "s" else "" for k, t in items] for items in plans]
     for (di, ii), d in zip(slots, decoded):

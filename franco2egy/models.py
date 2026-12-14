@@ -114,6 +114,69 @@ class LSTMSeq2Seq(nn.Module):
                 break
         return _cut(torch.cat(outs, 1).tolist())
 
+    @torch.no_grad()
+    def beam_decode(self, src, src_len, words=None, beam=4, alpha=0.6, max_len=300):
+        """Batched beam search. Finished hypotheses are ranked by log-prob / ((5+len)/6)^alpha."""
+        enc, mask, (h, c) = self.encode(src, src_len, words)
+        B, K, dev = src.size(0), beam, src.device
+        enc, mask = enc.repeat_interleave(K, 0), mask.repeat_interleave(K, 0)
+        h, c = h.repeat_interleave(K, 1), c.repeat_interleave(K, 1)
+        tok = torch.full((B * K, 1), SOS, dtype=torch.long, device=dev)
+        score = torch.full((B, K), float("-inf"), device=dev)
+        score[:, 0] = 0.0
+        seqs = [[[] for _ in range(K)] for _ in range(B)]
+        fin = [[] for _ in range(B)]
+        done = [False] * B
+        T = min(max_len, int(src.size(1) * 1.6) + 10)
+        for t in range(T):
+            d, (h, c) = self.dec(self.temb(tok), (h, c))
+            logp = torch.log_softmax(self.out(self.attend(d, enc, mask)).squeeze(1).float(), -1)
+            V = logp.size(-1)
+            cand = (score.view(-1, 1) + logp).view(B, K * V)
+            top, idx = cand.topk(2 * K, -1)
+            top, idx = top.tolist(), idx.tolist()
+            new_score = torch.full((B, K), float("-inf"), device=dev)
+            origin = list(range(B * K))
+            new_tok = [EOS] * (B * K)
+            new_seqs = [[[] for _ in range(K)] for _ in range(B)]
+            for b in range(B):
+                if done[b]:
+                    continue
+                k = 0
+                for s, i in zip(top[b], idx[b]):
+                    if s == float("-inf"):
+                        break
+                    o, w = divmod(i, V)
+                    if w == EOS:
+                        L = len(seqs[b][o]) + 1
+                        fin[b].append((s / (((5 + L) / 6) ** alpha), seqs[b][o]))
+                        continue
+                    new_score[b, k] = s
+                    origin[b * K + k] = b * K + o
+                    new_tok[b * K + k] = w
+                    new_seqs[b][k] = seqs[b][o] + [w]
+                    k += 1
+                    if k == K:
+                        break
+                if len(fin[b]) >= K:
+                    best_alive = max(top[b]) / (((5 + t + 1) / 6) ** alpha) if alpha > 0 else max(top[b])
+                    if max(f[0] for f in fin[b]) >= best_alive:
+                        done[b] = True
+                        new_score[b] = float("-inf")
+            if all(done):
+                break
+            o = torch.tensor(origin, device=dev)
+            h, c = h[:, o], c[:, o]
+            score, seqs = new_score, new_seqs
+            tok = torch.tensor(new_tok, device=dev).unsqueeze(1)
+        out = []
+        for b in range(B):
+            if not fin[b]:   # nothing finished: best unfinished hypothesis
+                L = len(seqs[b][0]) or 1
+                fin[b].append((score[b, 0].item() / (((5 + L) / 6) ** alpha), seqs[b][0]))
+            out.append(max(fin[b], key=lambda f: f[0])[1])
+        return out
+
 
 class TransformerSeq2Seq(nn.Module):
     def __init__(self, feat, tgt_V, d_model=256, heads=4, enc_layers=3, dec_layers=3,
