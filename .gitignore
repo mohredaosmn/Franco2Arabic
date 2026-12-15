@@ -4,3 +4,9 @@ checkpoints/*.pt
 __pycache__/
 advice.md
 NLP-Project-F26.pdf
+submissions/
+data/test.csv
+data/sample_submission.csv
+data/processed_full/
+checkpoints/*.zip
+data/testlike_dev.csv

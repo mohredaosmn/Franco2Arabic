@@ -115,8 +115,9 @@ class LSTMSeq2Seq(nn.Module):
         return _cut(torch.cat(outs, 1).tolist())
 
     @torch.no_grad()
-    def beam_decode(self, src, src_len, words=None, beam=4, alpha=0.6, max_len=300):
-        """Batched beam search. Finished hypotheses are ranked by log-prob / ((5+len)/6)^alpha."""
+    def beam_decode(self, src, src_len, words=None, beam=4, alpha=0.6, max_len=300, nbest=False):
+        """Batched beam search. Finished hypotheses are ranked by log-prob / ((5+len)/6)^alpha.
+        nbest=True: per item, the `beam` best finished hypotheses as (normalised score, ids), best first."""
         enc, mask, (h, c) = self.encode(src, src_len, words)
         B, K, dev = src.size(0), beam, src.device
         enc, mask = enc.repeat_interleave(K, 0), mask.repeat_interleave(K, 0)
@@ -174,7 +175,8 @@ class LSTMSeq2Seq(nn.Module):
             if not fin[b]:   # nothing finished: best unfinished hypothesis
                 L = len(seqs[b][0]) or 1
                 fin[b].append((score[b, 0].item() / (((5 + L) / 6) ** alpha), seqs[b][0]))
-            out.append(max(fin[b], key=lambda f: f[0])[1])
+            ranked = sorted(fin[b], key=lambda f: f[0], reverse=True)
+            out.append(ranked[:K] if nbest else ranked[0][1])
         return out
 
 
