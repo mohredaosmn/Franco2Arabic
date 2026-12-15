@@ -29,7 +29,7 @@ from franco2egy.vocab import Vocab, load_vocabs
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--name", required=True)
-ap.add_argument("--model", choices=["lstm", "transformer"], default=None)
+ap.add_argument("--model", choices=["lstm", "transformer", "ctc"], default=None)
 ap.add_argument("--features", choices=FEATURES, default=None)
 ap.add_argument("--epochs", type=int, default=8)
 ap.add_argument("--batch_size", type=int, default=16)
@@ -58,6 +58,8 @@ ap.add_argument("--heads", type=int, default=4)
 ap.add_argument("--enc_layers", type=int, default=3)
 ap.add_argument("--dec_layers", type=int, default=3)
 ap.add_argument("--ff", type=int, default=1024)
+ap.add_argument("--up", type=int, default=2, help="ctc: output slots per input character")
+ap.add_argument("--up_layers", type=int, default=3, help="ctc: encoder layers after upsampling")
 ap.add_argument("--dropout", type=float, default=None)
 a = ap.parse_args()
 
@@ -79,6 +81,7 @@ else:
     sv, tv, wv = load_vocabs(P / "vocab.json")
     cfg = dict(model=a.model, features=a.features, emb_dim=a.emb_dim, hid=a.hid, layers=a.layers,
                d_model=a.d_model, heads=a.heads, enc_layers=a.enc_layers, dec_layers=a.dec_layers, ff=a.ff,
+               up=a.up, up_layers=a.up_layers,
                dropout=a.dropout if a.dropout is not None else (0.2 if a.model == "lstm" else 0.1),
                emb_scale=False)
 model = build_model(cfg, len(sv), len(tv), len(wv)).to(dev_)
@@ -180,18 +183,23 @@ for ep in range(start_epoch, a.epochs + 1):
         for g in opt.param_groups:
             g["lr"] = lr_at(step)
         with torch.autocast(device_type=dev_.type, dtype=torch.float16, enabled=use_amp):
-            logits = model(b["src"], b["src_len"], b["tgt_in"], b["words"])
-        tok = F.cross_entropy(logits.reshape(-1, logits.size(-1)).float(), b["tgt_out"].reshape(-1),
-                              ignore_index=config.PAD, label_smoothing=a.label_smoothing,
-                              reduction="none").view(b["tgt_out"].shape)
-        mask = (b["tgt_out"] != config.PAD).float()
-        loss = (tok * mask).sum() / mask.sum()               # full loss (logged)
+            if cfg["model"] == "ctc":       # per-sequence summed loss + number of target tokens
+                seq_sum, ntok = model.ctc_loss(b["src"], b["src_len"], b["tgt_out"], b["words"])
+            else:
+                logits = model(b["src"], b["src_len"], b["tgt_in"], b["words"])
+        if cfg["model"] != "ctc":
+            tok = F.cross_entropy(logits.reshape(-1, logits.size(-1)).float(), b["tgt_out"].reshape(-1),
+                                  ignore_index=config.PAD, label_smoothing=a.label_smoothing,
+                                  reduction="none").view(b["tgt_out"].shape)
+            mask = (b["tgt_out"] != config.PAD).float()
+            seq_sum, ntok = (tok * mask).sum(1), mask.sum(1)
+        loss = seq_sum.sum() / ntok.sum()               # full per-token loss (logged)
         train_loss = loss
         if a.loss_trunc > 0 and step >= a.loss_trunc_after:
-            seq = ((tok * mask).sum(1) / mask.sum(1).clamp(min=1)).detach()
+            seq = (seq_sum / ntok.clamp(min=1)).detach()
             k = max(1, int(round(seq.numel() * (1 - a.loss_trunc))))
-            keep = (seq <= seq.kthvalue(k).values).float().unsqueeze(1)
-            train_loss = (tok * mask * keep).sum() / (mask * keep).sum()
+            keep = (seq <= seq.kthvalue(k).values).float()
+            train_loss = (seq_sum * keep).sum() / (ntok * keep).sum()
         opt.zero_grad(set_to_none=True)
         scaler.scale(train_loss).backward()
         scaler.unscale_(opt)

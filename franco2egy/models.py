@@ -8,6 +8,7 @@ Feature modes (the "input representation" of each Franco character):
 Models:
   lstm        : BiLSTM encoder + LSTM decoder + Luong (general) attention
   transformer : pre-norm Transformer encoder-decoder
+  ctc         : Transformer encoder + upsampling + CTC head (non-autoregressive)
 """
 import torch
 import torch.nn as nn
@@ -231,6 +232,64 @@ class TransformerSeq2Seq(nn.Module):
         return _cut(tgt[:, 1:].tolist())
 
 
+class CTCModel(nn.Module):
+    """Non-autoregressive: Transformer encoder over the Franco characters, each position upsampled to `up`
+    slots (one Franco char can give several Arabic chars), more encoder layers on the upsampled sequence,
+    then a CTC head over Arabic characters (blank = <pad>). Monotonic alignment, one parallel pass."""
+
+    def __init__(self, feat, tgt_V, d_model=256, heads=4, enc_layers=6, up_layers=3, up=2, ff=1024,
+                 dropout=0.1, max_pos=512):
+        super().__init__()
+
+        def stack(n):
+            layer = nn.TransformerEncoderLayer(d_model, heads, ff, dropout, batch_first=True, norm_first=True)
+            return nn.TransformerEncoder(layer, n, enable_nested_tensor=False)
+
+        self.feat, self.up = feat, up
+        self.in_proj = nn.Linear(feat.out_dim, d_model)
+        self.pos = nn.Embedding(max_pos, d_model)
+        self.enc = stack(enc_layers)
+        self.norm1 = nn.LayerNorm(d_model)
+        self.up_proj = nn.Linear(d_model, d_model * up)
+        self.upos = nn.Embedding(max_pos * up, d_model)
+        self.enc2 = stack(up_layers)
+        self.norm2 = nn.LayerNorm(d_model)
+        self.out = nn.Linear(d_model, tgt_V)
+        self.drop = nn.Dropout(dropout)
+
+    def logits(self, src, words=None):
+        pad = src == PAD
+        B, T = src.shape
+        x = self.drop(self.in_proj(self.feat(src, words)) + self.pos(torch.arange(T, device=src.device)))
+        x = self.up_proj(self.norm1(self.enc(x, src_key_padding_mask=pad))).view(B, T * self.up, -1)
+        x = self.drop(x + self.upos(torch.arange(T * self.up, device=src.device)))
+        upad = pad.repeat_interleave(self.up, 1)
+        return self.out(self.norm2(self.enc2(x, src_key_padding_mask=upad))), upad
+
+    def ctc_loss(self, src, src_len, tgt_out, words=None):
+        """Per-sequence CTC loss and target lengths. tgt_out = target ids + EOS, padded (EOS is dropped)."""
+        lg, upad = self.logits(src, words)
+        lp = torch.log_softmax(lg.float(), -1).transpose(0, 1)          # (T, B, V)
+        tlen = (tgt_out != PAD).sum(1) - 1
+        tgt = tgt_out.masked_fill(tgt_out == EOS, PAD)
+        ilen = (~upad).sum(1)
+        loss = F.ctc_loss(lp, tgt, ilen, tlen, blank=PAD, reduction="none", zero_infinity=True)
+        return loss, tlen.clamp(min=1).float()
+
+    @torch.no_grad()
+    def greedy_decode(self, src, src_len, words=None, max_len=None):
+        lg, upad = self.logits(src, words)
+        out = []
+        for row in lg.argmax(-1).masked_fill(upad, PAD).tolist():
+            r, prev = [], PAD
+            for i in row:
+                if i != prev and i not in (PAD, SOS, EOS):
+                    r.append(i)
+                prev = i
+            out.append(r)
+        return out
+
+
 def build_model(cfg, src_V, tgt_V, word_V):
     feat = Featurizer(cfg["features"], src_V, d=cfg.get("emb_dim", 128), word_V=word_V)
     if cfg["model"] == "lstm":
@@ -241,4 +300,8 @@ def build_model(cfg, src_V, tgt_V, word_V):
                                   heads=cfg.get("heads", 4), enc_layers=cfg.get("enc_layers", 3),
                                   dec_layers=cfg.get("dec_layers", 3), ff=cfg.get("ff", 1024),
                                   dropout=cfg.get("dropout", 0.1), emb_scale=cfg.get("emb_scale", True))
+    if cfg["model"] == "ctc":
+        return CTCModel(feat, tgt_V, d_model=cfg.get("d_model", 256), heads=cfg.get("heads", 4),
+                        enc_layers=cfg.get("enc_layers", 6), up_layers=cfg.get("up_layers", 3),
+                        up=cfg.get("up", 2), ff=cfg.get("ff", 1024), dropout=cfg.get("dropout", 0.1))
     raise ValueError(cfg["model"])
