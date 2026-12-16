@@ -10,3 +10,5 @@ data/sample_submission.csv
 data/processed_full/
 checkpoints/*.zip
 data/testlike_dev.csv
+Project_Document.docx
+Team_*.zip

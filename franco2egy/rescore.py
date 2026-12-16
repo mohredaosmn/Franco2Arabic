@@ -52,7 +52,7 @@ def lstm_nbest(bundle, pieces, beam=8, alpha=0.6, batch_size=128):
                     seen.add(t)
                     lst.append((t, sc))
             cands[j] = lst
-        if (s // batch_size) % 50 == 0:
+        if len(pieces) > 1000 and (s // batch_size) % 50 == 0:
             print(f"  lstm n-best {s + len(ids)}/{len(pieces)} pieces", flush=True)
     return cands
 
@@ -79,7 +79,7 @@ def tr_scores(bundle, pieces, cands, alpha=0.6, batch_size=256):
         tot = (logp * (tout != config.PAD)).sum(1).tolist()
         for (pi, ci), lp_, t in zip(chunk, tot, tgts):
             out[pi][ci] = lp_ / _lp(len(t) + 1, alpha)
-        if (s // batch_size) % 200 == 0:
+        if len(flat) > 1000 and (s // batch_size) % 200 == 0:
             print(f"  transformer scoring {s + len(chunk)}/{len(flat)} candidates", flush=True)
     return out
 
