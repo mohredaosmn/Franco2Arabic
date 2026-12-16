@@ -29,7 +29,7 @@ from franco2egy.vocab import Vocab, load_vocabs
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--name", required=True)
-ap.add_argument("--model", choices=["lstm", "transformer", "ctc"], default=None)
+ap.add_argument("--model", choices=["lstm", "transformer", "ctc", "bilstm_ctc"], default=None)
 ap.add_argument("--features", choices=FEATURES, default=None)
 ap.add_argument("--epochs", type=int, default=8)
 ap.add_argument("--batch_size", type=int, default=16)
@@ -82,8 +82,9 @@ else:
     cfg = dict(model=a.model, features=a.features, emb_dim=a.emb_dim, hid=a.hid, layers=a.layers,
                d_model=a.d_model, heads=a.heads, enc_layers=a.enc_layers, dec_layers=a.dec_layers, ff=a.ff,
                up=a.up, up_layers=a.up_layers,
-               dropout=a.dropout if a.dropout is not None else (0.2 if a.model == "lstm" else 0.1),
+               dropout=a.dropout if a.dropout is not None else (0.2 if a.model in ("lstm", "bilstm_ctc") else 0.1),
                emb_scale=False)
+is_ctc = cfg["model"] in ("ctc", "bilstm_ctc")
 model = build_model(cfg, len(sv), len(tv), len(wv)).to(dev_)
 if state is not None:
     model.load_state_dict(state["model_state"])
@@ -102,7 +103,7 @@ ds = PairDataset(train.src, train.tgt, sv, tv, wv if cfg["features"] == "charwor
 del train
 
 # ---------------------------------------------------------------- optimisation
-peak_lr = a.lr or (1e-3 if cfg["model"] == "lstm" else 5e-4)
+peak_lr = a.lr or (1e-3 if cfg["model"] in ("lstm", "bilstm_ctc") else 5e-4)
 opt = torch.optim.AdamW(model.parameters(), lr=peak_lr, weight_decay=0.01)
 use_amp = a.amp and dev_.type == "cuda"
 scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
@@ -183,11 +184,11 @@ for ep in range(start_epoch, a.epochs + 1):
         for g in opt.param_groups:
             g["lr"] = lr_at(step)
         with torch.autocast(device_type=dev_.type, dtype=torch.float16, enabled=use_amp):
-            if cfg["model"] == "ctc":       # per-sequence summed loss + number of target tokens
+            if is_ctc:       # per-sequence summed loss + number of target tokens
                 seq_sum, ntok = model.ctc_loss(b["src"], b["src_len"], b["tgt_out"], b["words"])
             else:
                 logits = model(b["src"], b["src_len"], b["tgt_in"], b["words"])
-        if cfg["model"] != "ctc":
+        if not is_ctc:
             tok = F.cross_entropy(logits.reshape(-1, logits.size(-1)).float(), b["tgt_out"].reshape(-1),
                                   ignore_index=config.PAD, label_smoothing=a.label_smoothing,
                                   reduction="none").view(b["tgt_out"].shape)

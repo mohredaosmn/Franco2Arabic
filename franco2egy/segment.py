@@ -21,6 +21,8 @@ L2 = re.compile(r"(?<=[,\u060C;\u061B:])\s+")                # clause boundaries
 _BEADS = [((1, 1), 0.89), ((1, 0), 0.0099), ((0, 1), 0.0099),
           ((2, 1), 0.089), ((1, 2), 0.089), ((2, 2), 0.011)]
 _BEADS = [(b, -math.log(p)) for b, p in _BEADS]
+_EQUAL_COUNT_RATIO_BOUNDS = (0.6, 1.6)
+_EQUAL_COUNT_MAX_IMPLAUSIBLE_FRACTION = 0.1
 
 
 def split_units(text, pattern):
@@ -76,15 +78,29 @@ def _align(a, b):
     return beads[::-1], c
 
 
-def _aligned_pairs(a, b, stats, tag):
+def _aligned_pairs(a, b, stats, tag, filter_low_confidence=False):
     a = [x for x in a if x.strip()]
     b = [x for x in b if x.strip()]
     if not a or not b:
         return []
     if len(a) == len(b):
+        c = max(sum(map(len, b)), 1) / max(sum(map(len, a)), 1)
+        ratios = []
+        for source, target in zip(a, b):
+            lf, le = len(norm_franco(source)), len(norm_arabic(target))
+            if lf >= 2 and le >= 2:
+                ratios.append(le / (lf * c))
+        implausible = sum(
+            not _EQUAL_COUNT_RATIO_BOUNDS[0] <= ratio <= _EQUAL_COUNT_RATIO_BOUNDS[1]
+            for ratio in ratios
+        )
+        if (filter_low_confidence and ratios
+                and implausible / len(ratios) > _EQUAL_COUNT_MAX_IMPLAUSIBLE_FRACTION):
+            stats[tag + "dropped_low_confidence_equal_count"] += 1
+            stats[tag + "dropped_low_confidence_equal_count_units"] += len(a)
+            return []
         stats[tag + "equal_unit_count"] += 1
         beads = [(k, k + 1, k, k + 1) for k in range(len(a))]
-        c = max(sum(map(len, b)), 1) / max(sum(map(len, a)), 1)
     else:
         c = max(sum(map(len, b)), 1) / max(sum(map(len, a)), 1)
         common = min(len(a), len(b))
@@ -118,20 +134,20 @@ def _aligned_pairs(a, b, stats, tag):
 
 
 def segment_pair(franco, egyptian, max_src=config.MAX_TRAIN_SRC_CHARS,
-                 max_tgt=config.MAX_TRAIN_TGT_CHARS, stats=None):
+                 max_tgt=config.MAX_TRAIN_TGT_CHARS, stats=None, filter_low_confidence=False):
     """Return a list of aligned (franco_segment, egyptian_segment) pairs (raw, un-normalised)."""
     stats = stats if stats is not None else Counter()
     stats["documents"] += 1
     fu, _ = split_units(franco, L1)
     eu, _ = split_units(egyptian, L1)
     out = []
-    for sf, se in _aligned_pairs(fu, eu, stats, "L1_"):
+    for sf, se in _aligned_pairs(fu, eu, stats, "L1_", filter_low_confidence):
         if len(norm_franco(sf)) <= max_src and len(norm_arabic(se)) <= max_tgt:
             out.append((sf, se))
             continue
         f2, _ = split_units(sf, L2)
         e2, _ = split_units(se, L2)
-        for sf2, se2 in _aligned_pairs(f2, e2, stats, "L2_"):
+        for sf2, se2 in _aligned_pairs(f2, e2, stats, "L2_", filter_low_confidence):
             if len(norm_franco(sf2)) <= max_src and len(norm_arabic(se2)) <= max_tgt:
                 out.append((sf2, se2))
             else:

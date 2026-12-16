@@ -23,7 +23,7 @@ from franco2egy.metrics import evaluate
 from franco2egy.rescore import combine, lstm_nbest, split_docs, tr_scores
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--lstm", default=str(config.CKPT_DIR / "best_model.pt"))
+ap.add_argument("--lstm", default=str(config.CKPT_DIR / "lstm_more_avg.pt"))
 ap.add_argument("--tr", default=str(config.CKPT_DIR / "transformer_full.pt"))
 ap.add_argument("--dev", help="CSV with Franco, Egyptian (test-like dev docs)")
 ap.add_argument("--dev_n", type=int, default=400)

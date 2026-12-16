@@ -30,6 +30,8 @@ ap.add_argument("--max_train_segments", type=int, default=config.MAX_TRAIN_SEGME
 ap.add_argument("--char_min_count", type=int, default=config.CHAR_MIN_COUNT)
 ap.add_argument("--workers", type=int, default=1, help="processes for segmentation (Linux/Kaggle: os.cpu_count())")
 ap.add_argument("--keep_noisy", action="store_true", help="disable the TA-note segment filters (ablation only)")
+ap.add_argument("--filter_low_confidence_alignments", action="store_true",
+                help="drop suspect equal-count alignments (experimental; disabled by default)")
 
 # standalone number token in Franco: whitespace/bracket before, whitespace/punctuation after.
 # (NOT followed by an apostrophe: 3' 2' 6' are letters in Arabizi, e.g. 3'wamel)
@@ -55,10 +57,10 @@ def clean_pair(sf, se, keep_noisy=False):
 
 
 def _segment_chunk(args):
-    pairs, keep_noisy = args
+    pairs, keep_noisy, filter_low_confidence = args
     stats, rows = Counter(), []
     for f, e in pairs:
-        for sf, se in segment_pair(f, e, stats=stats):
+        for sf, se in segment_pair(f, e, stats=stats, filter_low_confidence=filter_low_confidence):
             src, tgt, reason = clean_pair(sf, se, keep_noisy)
             if reason:
                 stats[reason] += 1
@@ -67,9 +69,10 @@ def _segment_chunk(args):
     return rows, stats
 
 
-def segments_of(docs, stats, workers=1, keep_noisy=False):
+def segments_of(docs, stats, workers=1, keep_noisy=False, filter_low_confidence=False):
     pairs = list(zip(docs["Franco"], docs["Egyptian"]))
-    chunks = [(pairs[i:i + 2000], keep_noisy) for i in range(0, len(pairs), 2000)]
+    chunks = [(pairs[i:i + 2000], keep_noisy, filter_low_confidence)
+              for i in range(0, len(pairs), 2000)]
     rows = []
     if workers > 1 and len(chunks) > 1:
         with Pool(workers) as pool:
@@ -100,7 +103,8 @@ def main():
         train_docs = train_docs.sample(a.max_train_docs, random_state=a.seed)
     print(f"segmenting {len(train_docs)} train documents ...")
     tstats = Counter()
-    train = segments_of(train_docs, tstats, a.workers, a.keep_noisy)
+    filter_low_confidence = a.filter_low_confidence_alignments
+    train = segments_of(train_docs, tstats, a.workers, a.keep_noisy, filter_low_confidence)
     n_before = len(train)
     train = train.drop_duplicates().reset_index(drop=True)
     if len(train) > a.max_train_segments:
@@ -108,7 +112,8 @@ def main():
     train.to_csv(P / "train_segments.csv", index=False, encoding="utf-8")
 
     dstats = Counter()
-    dev_seg = segments_of(dev_docs.head(config.DEV_SEG_DOCS), dstats, a.workers, a.keep_noisy).drop_duplicates()
+    dev_seg = segments_of(dev_docs.head(config.DEV_SEG_DOCS), dstats, a.workers, a.keep_noisy,
+                          filter_low_confidence).drop_duplicates()
     train_src = set(train["src"])
     leak = dev_seg["src"].isin(train_src)
     dev_seg = dev_seg[~leak]

@@ -13,5 +13,20 @@ Headline columns are DOCUMENT level (whole dev documents, as the hidden test wil
 | m2_screen_transformer_ngram | transformer | ngram | 0.9473 | 0.9487 | 1.3073 | 0.0000 | 1.0185 | 300 |
 | final_1m_lstm_charword | lstm | charword | 0.1426 | 0.1413 | 0.2368 | 0.0000 | 0.0859 | 300 |
 
-Screening winner (lowest dev CER): **m2_screen_lstm_charword**
-Final model retrained on one million segments: **final_1m_lstm_charword**
+Best in this comparison before longer training: **m2_screen_lstm_charword**. The same setup trained on one million
+segments is `final_1m_lstm_charword`. Neither is the final system; see below.
+
+## Final systems
+
+Scored on 150 test-like development documents, with references in the test format. Do not compare these numbers with
+the table above, which uses other documents.
+
+| system | CER | WER | exact match | Kaggle CER |
+|---|---:|---:|---:|---:|
+| BiLSTM-CTC alone | 0.0416 | 0.1233 | 0.0000 | - |
+| LSTM candidates, chosen by the continued Transformer | 0.0401 | 0.1083 | 0.0000 | - |
+| LSTM candidates, chosen by the LSTM | 0.0388 | 0.1031 | 0.0000 | - |
+| LSTM + Transformer (0.8 / 0.2) | 0.0383 | 0.1023 | 0.0000 | 0.0253 |
+| **LSTM + Transformer + BiLSTM-CTC (0.8 / 0.1 / 0.1)** | 0.0377 | 0.1017 | 0.0000 | 0.02471 |
+
+Selected (lowest development CER): **final_ensemble = LSTM + Transformer + BiLSTM-CTC**. See `best_model.json`.

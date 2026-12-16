@@ -17,6 +17,12 @@ def _lp(L, alpha):
     return ((5 + L) / 6) ** alpha
 
 
+def free_mps(dev, i, every=10):
+    """Apple GPUs: buffers cached for every new tensor shape pile up until out-of-memory; release them."""
+    if dev.type == "mps" and i % every == 0:
+        torch.mps.empty_cache()
+
+
 def split_docs(texts, max_chars=config.MAX_TRAIN_SRC_CHARS):
     """Same piece split as infer.transliterate."""
     plans = [plan(t, max_chars) for t in texts]
@@ -38,6 +44,7 @@ def lstm_nbest(bundle, pieces, beam=8, alpha=0.6, batch_size=128):
     order = sorted(range(len(pieces)), key=lambda j: len(pieces[j]))
     cands = [None] * len(pieces)
     for s in range(0, len(order), batch_size):
+        free_mps(dev, s // batch_size)
         ids = order[s:s + batch_size]
         batch = [pieces[j] for j in ids]
         src = pad_seqs([sv.encode(c) for c in batch]).to(dev)
@@ -65,6 +72,7 @@ def tr_scores(bundle, pieces, cands, alpha=0.6, batch_size=256):
     flat.sort(key=lambda x: len(pieces[x[0]]) + len(cands[x[0]][x[1]][0]))
     out = [[0.0] * len(lst) for lst in cands]
     for s in range(0, len(flat), batch_size):
+        free_mps(dev, s // batch_size)
         chunk = flat[s:s + batch_size]
         srcs = [pieces[pi] for pi, _ in chunk]
         tgts = [tv.encode(cands[pi][ci][0]) for pi, ci in chunk]

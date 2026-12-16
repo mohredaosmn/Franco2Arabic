@@ -9,6 +9,7 @@ Models:
   lstm        : BiLSTM encoder + LSTM decoder + Luong (general) attention
   transformer : pre-norm Transformer encoder-decoder
   ctc         : Transformer encoder + upsampling + CTC head (non-autoregressive)
+  bilstm_ctc  : BiLSTM encoder + upsampling + CTC head (non-autoregressive)
 """
 import torch
 import torch.nn as nn
@@ -290,6 +291,41 @@ class CTCModel(nn.Module):
         return out
 
 
+class BiLSTMCTC(nn.Module):
+    """Non-autoregressive BiLSTM: BiLSTM layers over the Franco characters, each position upsampled to `up`
+    slots before the last layer, then a CTC head (blank = <pad>). The alignment is monotonic, so it cannot jump
+    over or repeat source words the way attention can.
+    Every layer is pre-LayerNorm + residual: a plain 4-layer stack stayed on the all-blank CTC plateau
+    (CER 0.9 on 128 memorised rows after 600 steps; with norm + residual 0.01 after 100 steps)."""
+
+    def __init__(self, feat, tgt_V, hid=512, layers=4, up=2, dropout=0.2):
+        super().__init__()
+        self.feat, self.up = feat, up
+        self.drop = nn.Dropout(dropout)
+        self.in_proj = nn.Linear(feat.out_dim, 2 * hid)
+        self.rnns = nn.ModuleList(nn.LSTM(2 * hid, hid, 1, batch_first=True, bidirectional=True)
+                                  for _ in range(layers))
+        self.norms = nn.ModuleList(nn.LayerNorm(2 * hid) for _ in range(layers))
+        self.up_proj = nn.Linear(2 * hid, 2 * hid * up)
+        self.norm_out = nn.LayerNorm(2 * hid)
+        self.out = nn.Linear(2 * hid, tgt_V)
+
+    def logits(self, src, words=None):
+        pad = src == PAD
+        B, T = src.shape
+        lens = (~pad).sum(1).cpu()
+        x = self.drop(self.in_proj(self.feat(src, words)))
+        for i, (rnn, norm) in enumerate(zip(self.rnns, self.norms)):
+            if i == len(self.rnns) - 1:
+                x, lens = self.up_proj(x).reshape(B, T * self.up, -1), lens * self.up
+            o, _ = rnn(pack_padded_sequence(norm(x), lens, batch_first=True, enforce_sorted=False))
+            x = x + self.drop(pad_packed_sequence(o, batch_first=True, total_length=x.size(1))[0])
+        return self.out(self.drop(self.norm_out(x))), pad.repeat_interleave(self.up, 1)
+
+    ctc_loss = CTCModel.ctc_loss
+    greedy_decode = CTCModel.greedy_decode
+
+
 def build_model(cfg, src_V, tgt_V, word_V):
     feat = Featurizer(cfg["features"], src_V, d=cfg.get("emb_dim", 128), word_V=word_V)
     if cfg["model"] == "lstm":
@@ -304,4 +340,7 @@ def build_model(cfg, src_V, tgt_V, word_V):
         return CTCModel(feat, tgt_V, d_model=cfg.get("d_model", 256), heads=cfg.get("heads", 4),
                         enc_layers=cfg.get("enc_layers", 6), up_layers=cfg.get("up_layers", 3),
                         up=cfg.get("up", 2), ff=cfg.get("ff", 1024), dropout=cfg.get("dropout", 0.1))
+    if cfg["model"] == "bilstm_ctc":
+        return BiLSTMCTC(feat, tgt_V, hid=cfg.get("hid", 512), layers=cfg.get("layers", 4),
+                         up=cfg.get("up", 2), dropout=cfg.get("dropout", 0.2))
     raise ValueError(cfg["model"])

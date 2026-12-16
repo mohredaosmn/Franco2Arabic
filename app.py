@@ -9,7 +9,7 @@ from franco2egy import config
 from franco2egy.infer import load_bundle, transliterate
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--ckpt", default=str(config.CKPT_DIR / "best_model.pt"))
+ap.add_argument("--ckpt", default=str(config.CKPT_DIR / "lstm_more_avg.pt"))
 ap.add_argument("--cli", default=None, help="transliterate this sentence and exit")
 ap.add_argument("--share", action="store_true")
 ap.add_argument("--beam", type=int, default=4, help="beam size (1 = greedy)")

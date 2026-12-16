@@ -1,0 +1,83 @@
+{
+  "name": "final_ensemble",
+  "split": "development: 150 test-like documents, references in the test format (NOT the hidden test)",
+  "weights": {
+    "lstm_more_avg": 0.8,
+    "tr_more": 0.1,
+    "bilstm_ctc": 0.1
+  },
+  "metrics": {
+    "CER": 0.03773085821219611,
+    "WER": 0.10174299850211066,
+    "exact_match": 0.0,
+    "CER_no_diacritics": 0.03646371237392024,
+    "CER_test_format": 0.03773085821219611,
+    "n_examples": 150,
+    "char_edits": 9557,
+    "ref_chars": 253294,
+    "word_edits": 4483,
+    "ref_words": 44062
+  },
+  "compared_systems": {
+    "BiLSTM-CTC alone": {
+      "CER": 0.0416235678697482,
+      "WER": 0.12330352684853162,
+      "exact_match": 0.0,
+      "CER_no_diacritics": 0.040424664743566915,
+      "CER_test_format": 0.0416235678697482,
+      "n_examples": 150,
+      "char_edits": 10543,
+      "ref_chars": 253294,
+      "word_edits": 5433,
+      "ref_words": 44062
+    },
+    "LSTM candidates, chosen by the continued Transformer": {
+      "CER": 0.040111490994654435,
+      "WER": 0.10830193817802188,
+      "exact_match": 0.0,
+      "CER_no_diacritics": 0.03884582358923223,
+      "CER_test_format": 0.040111490994654435,
+      "n_examples": 150,
+      "char_edits": 10160,
+      "ref_chars": 253294,
+      "word_edits": 4772,
+      "ref_words": 44062
+    },
+    "LSTM candidates, chosen by the LSTM": {
+      "CER": 0.03876522933823936,
+      "WER": 0.10305932549589215,
+      "exact_match": 0.0,
+      "CER_no_diacritics": 0.03751231614810242,
+      "CER_test_format": 0.03876522933823936,
+      "n_examples": 150,
+      "char_edits": 9819,
+      "ref_chars": 253294,
+      "word_edits": 4541,
+      "ref_words": 44062
+    },
+    "LSTM + Transformer (0.8 / 0.2)": {
+      "CER": 0.038251991756614846,
+      "WER": 0.102264990241024,
+      "exact_match": 0.0,
+      "CER_no_diacritics": 0.0369702077818271,
+      "CER_test_format": 0.038251991756614846,
+      "n_examples": 150,
+      "char_edits": 9689,
+      "ref_chars": 253294,
+      "word_edits": 4506,
+      "ref_words": 44062
+    },
+    "LSTM + Transformer + BiLSTM-CTC (0.8 / 0.1 / 0.1)": {
+      "CER": 0.03773085821219611,
+      "WER": 0.10174299850211066,
+      "exact_match": 0.0,
+      "CER_no_diacritics": 0.03646371237392024,
+      "CER_test_format": 0.03773085821219611,
+      "n_examples": 150,
+      "char_edits": 9557,
+      "ref_chars": 253294,
+      "word_edits": 4483,
+      "ref_words": 44062
+    }
+  }
+}

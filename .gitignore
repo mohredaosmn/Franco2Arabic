@@ -10,3 +10,16 @@ data/sample_submission.csv
 data/processed_full/
 checkpoints/*.zip
 data/testlike_dev.csv
+
+# not for GitHub
+.DS_Store
+*.csv
+delivery/
+docs/
+# over GitHub's 100 MB file limit
+checkpoints/v1/bilstm_ctc.pt
+# results of early trial runs
+results/try_*
+results/m2_final_*
+results/m2_lstm_embed_*
+results/m2_candidate_selection.json

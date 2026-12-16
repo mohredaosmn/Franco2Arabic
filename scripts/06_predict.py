@@ -15,7 +15,7 @@ from franco2egy.infer import load_bundle, transliterate
 ap = argparse.ArgumentParser()
 ap.add_argument("--input", required=True, help="hidden test CSV")
 ap.add_argument("--output", default="submission.csv")
-ap.add_argument("--ckpt", default=str(config.CKPT_DIR / "best_model.pt"))
+ap.add_argument("--ckpt", default=str(config.CKPT_DIR / "lstm_more_avg.pt"))
 ap.add_argument("--id_col", default="ID")
 ap.add_argument("--text_col", default="Franco")
 ap.add_argument("--out_col", default="Egyptian")

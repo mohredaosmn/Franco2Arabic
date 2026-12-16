@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Kaggle (GPU T4 x2): train two models in parallel, one per GPU, then evaluate both on the dev split.
-#   GPU 0: LSTM char+word, warm-started from checkpoints/best_model.pt (the previous final model)
+#   GPU 0: LSTM char+word, warm-started from checkpoints/best_model_old.pt (the previous final model)
 #   GPU 1: character Transformer encoder-decoder from scratch (fixed embedding scaling). Sized for a T4:
 #          d=384/6+4 layers ran 0.56 s/step and ~30 s per decoded batch (test decoding would take hours);
 #          d=256 with a deep encoder and shallow decoder is ~3x cheaper to train and to decode.
@@ -17,7 +17,7 @@ export RESULTS_DIR=${RESULTS_DIR:-/kaggle/working/results}
 mkdir -p "$CKPT_DIR" "$RESULTS_DIR"
 : "${PROCESSED_DIR:?set PROCESSED_DIR to the folder with train_segments.csv / dev_segments.csv / dev_docs.csv}"
 
-CUDA_VISIBLE_DEVICES=0 python scripts/03_train.py --name lstm_full --init_ckpt checkpoints/best_model.pt \
+CUDA_VISIBLE_DEVICES=0 python scripts/03_train.py --name lstm_full --init_ckpt checkpoints/best_model_old.pt \
   --batch_size 256 --lr 5e-4 --warmup 1000 --epochs 20 --loss_trunc 0.1 \
   --eval_every "$EVAL_EVERY" --dev_eval_rows "$DEV_ROWS" --max_hours "$HOURS" --amp \
   > "$RESULTS_DIR/lstm_full.log" 2>&1 &
