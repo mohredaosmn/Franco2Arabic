@@ -197,37 +197,12 @@ python scripts/12_pick_weights.py --csv data/test.csv --scores data/processed/nb
 Final model files: `checkpoints/lstm_more_avg.pt`, `checkpoints/v1/tr_more.pt` and `checkpoints/v1/bilstm_ctc.pt`.
 
 ## 10. Team workload
+The project is divided into four parts of similar size. Each member is responsible for one stage of the pipeline: its
+code, its results and its sections of this report.
 
-| member | area | report sections |
-|---|---|---|
-| Mohamed Reda | Data audit, preprocessing, normalization, segmentation and development split | 2 |
-| Hana Ahmed | Feature representations, training script and the first comparison | 3, 5.1 |
-| Youssef Kamel | Model architectures, Kaggle training and ensemble | 4, 5.2, 6 |
-| Sohayla Maysara | Evaluation, error analysis, output format, prediction and demo | 5.3, 7, 8, 9 |
-
-Every code file belongs to one member:
-
-| member | file | purpose |
-|---|---|---|
-| Mohamed Reda | `franco2egy/config.py` | Paths and fixed settings |
-| | `franco2egy/data.py` | Reading, normalization and development split |
-| | `franco2egy/segment.py` | Splitting documents and aligning sentences |
-| | `scripts/00_peek_rows.py`, `scripts/01_audit_data.py`, `scripts/07_eda.py` | Looking at the data and counting its problems |
-| | `scripts/02_prepare_data.py` | Builds the training and development files |
-| | `tests/test_segment.py` | Tests for the alignment |
-| Hana Ahmed | `franco2egy/vocab.py` | Turns characters and words into numbers |
-| | `franco2egy/torch_data.py` | Builds training batches |
-| | `scripts/03_train.py` | Trains one model with one feature type |
-| | `scripts/05_compare_and_select.py`, `run_all.sh` | Runs the seven experiments and compares them |
-| Youssef Kamel | `franco2egy/models.py` | The three model architectures |
-| | `kaggle/` | Training runs on Kaggle GPUs |
-| | `scripts/08_average_checkpoints.py` | Averages the weights of two runs |
-| | `franco2egy/rescore.py` | Candidate generation and scoring |
-| | `scripts/09_rescore.py` | Two-model ensemble (the 0.0253 submission) |
-| | `scripts/10_ensemble3.py` | Creates and saves the LSTM candidates; first three-model version |
-| | `scripts/11_ensemble_multi.py` | Scores every candidate with every model |
-| | `scripts/12_pick_weights.py` | Compares weights on development data and writes the final submission |
-| Sohayla Maysara | `franco2egy/metrics.py`, `scripts/04_evaluate.py` | CER, WER, exact match and error analysis |
-| | `franco2egy/postprocess.py` | Converts output to the test format |
-| | `franco2egy/infer.py`, `scripts/06_predict.py` | Prediction with a single model |
-| | `app.py` | Demo |
+| member | responsibilities | code | report sections |
+|---|---|---|---|
+| **Mohamed Reda** | 1. Data audit<br>2. Normalization of both columns<br>3. Development split without leakage<br>4. Sentence segmentation, alignment and filtering | `franco2egy/config.py`<br>`franco2egy/data.py`<br>`franco2egy/segment.py`<br>`scripts/00_peek_rows.py`<br>`scripts/01_audit_data.py`<br>`scripts/02_prepare_data.py`<br>`tests/test_segment.py` | 1, 2 |
+| **Hana Ahmed** | 1. Four feature representations and vocabularies<br>2. Batching and the training script<br>3. First comparison of seven experiments<br>4. Candidate scoring with the three models | `franco2egy/vocab.py`<br>`franco2egy/torch_data.py`<br>`scripts/03_train.py`<br>`scripts/05_compare_and_select.py`<br>`scripts/10_ensemble3.py`<br>`scripts/11_ensemble_multi.py`<br>`run_all.sh` | 3, 5.1, 9 |
+| **Youssef Kamel** | 1. LSTM, Transformer and BiLSTM-CTC architectures<br>2. Long training runs on Kaggle GPUs<br>3. Checkpoint averaging<br>4. Beam search and the two-model ensemble | `franco2egy/models.py`<br>`franco2egy/rescore.py`<br>`scripts/08_average_checkpoints.py`<br>`scripts/09_rescore.py`<br>`kaggle/` (four files) | 4, 5.2, 6 |
+| **Sohayla Maysara** | 1. CER, WER and exact-match evaluation<br>2. Full-data statistics and error analysis<br>3. Output format, prediction and demo<br>4. Ensemble weight selection and final submission | `franco2egy/metrics.py`<br>`franco2egy/postprocess.py`<br>`franco2egy/infer.py`<br>`scripts/04_evaluate.py`<br>`scripts/06_predict.py`<br>`scripts/07_eda.py`<br>`scripts/12_pick_weights.py`<br>`app.py` | 5.3, 7, 8 |
